@@ -122,7 +122,7 @@
   .sr{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;}
   .sr:last-child{border:none;}
   .sk{color:var(--muted);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.5px;min-width:120px;}
-  .sv{color:var(--navy);text-align:right;flex:1;}
+  .sv{color:var(--navy);text-align:right;flex:1;min-width:0;overflow-wrap:anywhere;}
   .nav{display:flex;justify-content:space-between;align-items:center;margin-top:34px;padding-top:22px;border-top:1px solid var(--border);}
   .btn-back{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);background:none;border:none;cursor:pointer;font-family:var(--texto);padding:12px 0;transition:color .2s;}
   .btn-back:hover{color:var(--coral);}
@@ -696,6 +696,7 @@
     <div class="sr"><span class="sk">Format</span><span class="sv" id="rv-formato">—</span></div>
     <div class="sr"><span class="sk">To</span><span class="sv" id="rv-tone">—</span></div>
     <div class="sr"><span class="sk">Personatges</span><span class="sv" id="rv-validar">—</span></div>
+    <div class="sr"><span class="sk">Fotos</span><span class="sv" id="rv-fotos">—</span></div>
   </div>
   <div class="sb">
     <h3>Estructura del llibre</h3>
@@ -1066,6 +1067,10 @@ function validarPantalla(n) {
       marcaFalta(el, falta, el.type === 'email' ? 'un correu electrònic vàlid' : (lab ? lab.textContent.trim() : (el.placeholder || 'un camp')));
     }
   });
+  // Envío (29/11): la imprenta necesita un código postal de verdad (5 cifras, 01-52) y la mensajería un teléfono
+  var cpEl = s.querySelector('#envioCP'), telEl = s.querySelector('#envioTelefono');
+  if (cpEl && cpEl.offsetParent && cpEl.value.trim() && !/^(0[1-9]|[1-4]\d|5[0-2])\d{3}$/.test(cpEl.value.trim())) marcaFalta(cpEl, falta, 'un codi postal vàlid (5 xifres)');
+  if (telEl && telEl.offsetParent && telEl.value.trim() && telEl.value.replace(/\D/g, '').length < 9) marcaFalta(telEl, falta, 'un telèfon vàlid (9 xifres)');
   // ¿Cómo son?: de la protagonista y de cada niño hace falta al menos pelo, ojos y piel
   if (s.querySelector('#aspCards') && !(n === 1 && s.dataset.parte !== 'b')) aspFaltan().forEach(function(t) { falta.push(t); });
   // Sin repetir (p. ej. «Los niños del libro» por el nombre y por la edad)
@@ -1368,6 +1373,9 @@ async function toggleRec(idx) {
     }, 1000);
   } catch(e) {
     var pb = document.getElementById('permBanner');
+    // El aviso estaba en el paso 2 (oculto): se pone junto a la pregunta que se intentaba grabar
+    var vcAviso = document.getElementById('vc' + idx);
+    if (pb && vcAviso && vcAviso.parentNode) vcAviso.parentNode.insertBefore(pb, vcAviso);
     if (pb) pb.classList.add('show');
     var tf = document.getElementById('tf' + idx);
     if (tf) tf.classList.add('show');
@@ -1425,12 +1433,128 @@ function selTone(el) {
 
 // Otras fotos: se van sumando (hasta 3) en vez de sustituirse, y se ve una miniatura de cada una
 var fotosExtra = [];
-function handleFiles(input) {
+// Las fotos no caben en el borrador: se apunta cuáles había para pedir que se vuelvan a subir (29/11)
+var fotosPerdidas = [];
+function fotosSubidas() {
+  var l = [];
+  document.querySelectorAll('#fotoCara, #aspInputs input[type=file]').forEach(function(f) { if (f.files && f.files[0] && l.indexOf(f.id) < 0) l.push(f.id); });
+  if (fotosExtra.length) l.push('fileInput');
+  return l;
+}
+function fotosQueFaltan() { return fotosPerdidas.filter(function(id) { return id === 'fileInput' ? !fotosExtra.length : !aspFoto(id); }); }
+
+// ---------- Fotos del borrador (Cris, 29/11): se guardan en IndexedDB y al volver siguen en su sitio ----------
+// Se guardan ya reducidas (lado largo 1600 px, JPEG 0,85): la cara, cada niño, los familiares y las «otras fotos».
+// Se borran al enviar el pedido o al «Empezar de cero». Si IndexedDB no funciona (navegación privada…), queda
+// el plan B: el borrador apunta qué fotos había y se pide volver a subirlas (fotosPerdidas).
+var FOTOS_DB = 'tus_borrador_fotos', fotosDbPromesa = null, fotosListas = false, fotosArrancado = false, fotosEnDb = {};   // id → File ya guardado
+var fotosRecuperadasOk, fotosRecuperadas = new Promise(function (ok) { fotosRecuperadasOk = ok; });
+function fotosDb() {
+  if (fotosDbPromesa) return fotosDbPromesa;
+  fotosDbPromesa = new Promise(function (ok, ko) {
+    try {
+      var r = indexedDB.open(FOTOS_DB, 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('fotos'); };
+      r.onsuccess = function () { ok(r.result); };
+      r.onerror = r.onblocked = function () { ko(r.error || new Error('IndexedDB')); };
+    } catch (e) { ko(e); }
+  });
+  return fotosDbPromesa;
+}
+function fotosTx(modo, fn) {
+  return fotosDb().then(function (db) { return new Promise(function (ok, ko) {
+    var tx = db.transaction('fotos', modo), out = fn(tx.objectStore('fotos'));
+    tx.oncomplete = function () { ok(out); };
+    tx.onerror = tx.onabort = function () { ko(tx.error); };
+  }); });
+}
+// Reducida como se envía (sin pasar de 1600 px); si sale en blanco, no se guarda
+function fotoReducida(file) {
+  return new Promise(function (ok) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      var k = Math.min(1, 1600 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+      cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+      if (lienzoVacio(cv)) return ok(null);
+      cv.toBlob(function (b) { ok(b && b.size ? b : null); }, 'image/jpeg', 0.85);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); ok(null); };
+    img.src = url;
+  });
+}
+// Lo que hay ahora: id → File (fotoCara, fotoNino_X y fotoExtra_X ya recortadas, y otra_0…2)
+function fotosActuales() {
+  var m = {};
+  document.querySelectorAll('#fotoCara, #aspInputs input[type=file]').forEach(function (f) { if (f.files && f.files[0]) m[f.id] = f.files[0]; });
+  fotosExtra.slice(0, 3).forEach(function (f, i) { m['otra_' + i] = f; });
+  return m;
+}
+var fotosCola = Promise.resolve();
+function fotosSincroniza() {
+  if (!fotosListas || enviado) return;
+  fotosCola = fotosCola.then(function () {
+    var m = fotosActuales();
+    var quitar = Object.keys(fotosEnDb).filter(function (id) { return !m[id]; });
+    var nuevas = Object.keys(m).filter(function (id) { return fotosEnDb[id] !== m[id]; });
+    if (!nuevas.length && !quitar.length) return;
+    return Promise.all(nuevas.map(function (id) { return fotoReducida(m[id]).then(function (b) { return { id: id, b: b, f: m[id] }; }); })).then(function (rs) {
+      if (enviado) return;
+      return fotosTx('readwrite', function (st) {
+        quitar.forEach(function (id) { st.delete(id); delete fotosEnDb[id]; });
+        rs.forEach(function (r) { if (r.b) { st.put({ blob: r.b, nombre: r.f.name || 'foto.jpg' }, r.id); fotosEnDb[r.id] = r.f; } else { st.delete(r.id); delete fotosEnDb[r.id]; } });
+      });
+    });
+  }).catch(function () {});
+}
+function fotosBorraTodas() {
+  fotosEnDb = {};
+  var p = fotosTx('readwrite', function (st) { st.clear(); }).catch(function () {});
+  return Promise.race([p, new Promise(function (ok) { setTimeout(ok, 1500); })]);
+}
+function fotosInputPara(id) {
+  var f = document.getElementById(id);
+  if (!f) {
+    f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.id = id;
+    f.onchange = function () { aspRecortar(f); };
+    document.getElementById('aspInputs').appendChild(f);
+  }
+  return f;
+}
+function fotosRecupera() {
+  return fotosDb().then(function (db) { return new Promise(function (ok, ko) {
+    var tx = db.transaction('fotos', 'readonly'), req = tx.objectStore('fotos').openCursor(), lista = [];
+    req.onsuccess = function () { var c = req.result; if (c) { lista.push({ id: c.key, v: c.value }); c.continue(); } };
+    tx.oncomplete = function () { ok(lista); };
+    tx.onerror = function () { ko(tx.error); };
+  }); }).then(function (lista) {
+    var otras = [];
+    lista.forEach(function (it) {
+      if (!it.v || !it.v.blob) return;
+      var file = new File([it.v.blob], it.v.nombre || 'foto.jpg', { type: 'image/jpeg' });
+      if (/^otra_\d$/.test(it.id)) { otras[+it.id.slice(5)] = file; return; }
+      try {
+        var inp = it.id === 'fotoCara' ? document.getElementById('fotoCara') : fotosInputPara(it.id);
+        if (inp.files && inp.files[0]) return;   // ya ha elegido otra mientras cargaba
+        var dt = new DataTransfer(); dt.items.add(file);
+        inp.files = dt.files; fotosEnDb[it.id] = inp.files[0];
+        if (/^fotoNino_/.test(it.id)) aspGrupoUsado = true;
+      } catch (e) {}
+    });
+    otras = otras.filter(Boolean);
+    if (otras.length && !fotosExtra.length) { fotosExtra = otras.slice(0, 3); fotosExtra.forEach(function (f, i) { fotosEnDb['otra_' + i] = f; }); }
+    fotosListas = true;
+    aspPinta(); pintaFotosExtra();
+    if (cur === TOTAL) buildReview();
+  }).catch(function () { fotosListas = false; }).then(function () { fotosArrancado = true; fotosRecuperadasOk(); });
+}function handleFiles(input) {
   Array.from(input.files || []).forEach(function(f) { if (fotosExtra.length < 3 && /^image\//.test(f.type || 'image/')) fotosExtra.push(f); });
   input.value = '';   // así se puede volver a elegir otra foto (o la misma)
   pintaFotosExtra();
 }
 function pintaFotosExtra() {
+  fotosSincroniza();
+  if (fotosArrancado && cur > 0) setTimeout(saveDraft, 0);
   var list = document.getElementById('fileList');
   list.innerHTML = '';
   list.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px;margin-top:12px';
@@ -1456,6 +1580,15 @@ function handlePhoto(input, txtId) {
 }
 
 // Reduce la foto a 1024 px en JPEG y devuelve el base64 sin prefijo (el envío pesa poco)
+// ¿El dibujo ha salido vacío? (todo del mismo color: pasa en algunos móviles al recortar o reducir fotos)
+function lienzoVacio(cv) {
+  try {
+    var w = cv.width, h = cv.height; if (!w || !h) return true;
+    var d = cv.getContext('2d').getImageData(0, 0, w, h).data, paso = Math.max(1, Math.floor(d.length / 4 / 400)) * 4;
+    for (var i = paso; i < d.length; i += paso) if (Math.abs(d[i] - d[0]) > 8 || Math.abs(d[i + 1] - d[1]) > 8 || Math.abs(d[i + 2] - d[2]) > 8 || Math.abs(d[i + 3] - d[3]) > 8) return false;
+    return true;
+  } catch (e) { return false; }
+}
 function photoToBase64(file) {
   return new Promise(function(resolve) {
     if (!file) return resolve('');
@@ -1468,6 +1601,8 @@ function photoToBase64(file) {
       canvas.height = Math.round(img.height * scale);
       canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(url);
+      // Foto en blanco: no se manda (el envío avisa antes de pagar para que la vuelva a elegir)
+      if (lienzoVacio(canvas)) return resolve('');
       resolve(canvas.toDataURL('image/jpeg', 0.82).split(',')[1]);
     };
     img.onerror = function() { URL.revokeObjectURL(url); resolve(''); };
@@ -1484,6 +1619,7 @@ function saveDraft() {
   if (enviado) return; // tras enviar, un clic en la pantalla final no debe recrear el borrador
   try {
     var d = { gender: gender, narrator: narrator, portada: selectedPortada, formato: formato, validar: validarPers, paso: cur <= TOTAL ? cur : 0, fields: {}, tf: {} };
+    d.fotos = fotosSubidas().concat(fotosQueFaltan()).filter(function(x, i, a) { return a.indexOf(x) === i; });
     document.querySelectorAll('input[type=text][id],input[type=email][id],select[id],textarea[id]').forEach(function(el) { d.fields[el.id] = el.value; });
     for (var i = 0; i <= 13; i++) {
       var ta = document.querySelector('#tf' + i + ' textarea');
@@ -1502,8 +1638,14 @@ function avisoBorrador() {
   b.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#4A2C1F;color:#FBFAF7;font:600 14px system-ui,sans-serif;padding:10px 16px;border-radius:100px;box-shadow:0 8px 20px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px)';
   b.innerHTML = 'Continuem on ho vas deixar <button type="button" style="all:unset;cursor:pointer;text-decoration:underline">Comença de zero</button> <button type="button" aria-label="Tanca" style="all:unset;cursor:pointer;padding:0 4px">✕</button>';
   var bs = b.querySelectorAll('button');
-  bs[0].onclick = function() { if (confirm('Vols esborrar el que has escrit i començar de nou?')) { enviado = true; try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} location.reload(); } };
+  bs[0].onclick = function() { if (confirm('Vols esborrar el que has escrit i començar de nou?')) { enviado = true; try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} fotosBorraTodas().then(function () { location.reload(); }); } };
   bs[1].onclick = function() { b.remove(); };
+  fotosRecuperadas.then(function () { if (!fotosQueFaltan().length || !b.parentNode) return;   // plan B (sin IndexedDB): las fotos no han vuelto, que lo sepa
+    var av = document.createElement('div');
+    av.style.cssText = 'flex-basis:100%;font-weight:400;font-size:13px';
+    av.textContent = 'Les fotos no es desen en sortir: torna-les a pujar al pas 2 («Com són?»).';
+    b.style.flexWrap = 'wrap'; b.style.borderRadius = '16px'; b.appendChild(av);
+  });
   document.body.appendChild(b);
   setTimeout(function() { if (b.parentNode) b.remove(); }, 15000);
 }
@@ -1546,6 +1688,7 @@ function loadDraft() {
   try {
     var d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
     if (!d) return;
+    fotosPerdidas = d.fotos || [];
     Object.keys(d.fields || {}).forEach(function(id) { var el = document.getElementById(id); if (el) el.value = d.fields[id]; });
     Object.keys(d.tf || {}).forEach(function(i) {
       var box = document.getElementById('tf' + i);
@@ -1561,7 +1704,8 @@ function loadDraft() {
     pintaPortadas();
     if (d.tone) document.querySelectorAll('.tone-opt').forEach(function(o) { if (o.dataset.valor === d.tone) selTone(o); });
     // Volver al paso en el que se quedó (sin saltar a la revisión)
-    if (d.paso > 0 && d.paso < TOTAL) { go(d.paso); avisoBorrador(); }
+    // También si se quedó en la revisión (antes volvía al paso 1 sin avisar, y el email de recordatorio lleva justo ahí)
+    if (d.paso > 0 && d.paso <= TOTAL) { go(d.paso); avisoBorrador(); }
   } catch (e) {}
 }
 
@@ -1648,6 +1792,9 @@ function buildReview() {
   var cp = document.querySelector('.codigo-plegado'); if (cp && ev('codigoDescuento')) cp.open = true;
   var tEl = document.querySelector('.tone-opt.selected .tt');
   document.getElementById('rv-tone').textContent  = tEl ? tEl.textContent : 'Equilibrat';
+  var nFotos = fotosSubidas().filter(function(x) { return x !== 'fileInput'; }).length + Math.min(fotosExtra.length, 3), faltanF = fotosQueFaltan().length;
+  document.getElementById('rv-fotos').textContent = faltanF ? (faltanF > 1 ? 'Falten ' + faltanF + ' fotos que vas pujar abans de sortir: torna al pas 2 («Com són?») i torna-les a pujar.' : 'Falta 1 foto que vas pujar abans de sortir: torna al pas 2 («Com són?») i torna-la a pujar.') : (nFotos ? nFotos + (nFotos > 1 ? ' fotos' : ' foto') : 'Sense fotos: els dibuixarem amb la descripció');
+  document.getElementById('rv-fotos').style.color = faltanF ? 'var(--coral)' : '';
   document.getElementById('rv-validar').textContent = validarPers === 'si' ? 'Els vull veure abans (24 h per donar l\'OK; si no hi ha resposta, continuem)' : 'Sorpresa: no els vull veure abans';
   var c = document.getElementById('rv-chapters');
   c.innerHTML = '';
@@ -1799,6 +1946,7 @@ async function submit() {
     if (res.ok) {
       enviado = true;
       try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+      await fotosBorraTodas();   // y las fotos del borrador (IndexedDB)
       if (btn) btn.textContent = 'Et portem a pagar…';
       recordatorioAvisa('hecho');
       try { localStorage.setItem('tus_pago_idioma', 'ca'); } catch (e) {}   // la página de gracias sale en el idioma del formulario
@@ -2208,6 +2356,8 @@ function aspCajaFoto(id, texto) {
   } else {
     c.className = 'uzone asp-foto';
     c.innerHTML = '<span class="uzone-txt">📷 ' + texto + '</span>';
+    var perdida = fotosPerdidas.indexOf(id) >= 0 || (id === 'fotoNinos' && fotosPerdidas.some(function(x) { return x.indexOf('fotoNino_') === 0 && !aspFoto(x); }));
+    if (perdida) { c.querySelector('.uzone-txt').innerHTML = '⚠️ <b>Torna a pujar aquesta foto: en sortir no es desa.</b><br>📷 ' + texto; c.style.borderColor = 'var(--coral)'; }
     c.onclick = function() { document.getElementById(id).click(); };
   }
   return c;
@@ -2248,9 +2398,11 @@ function aspRecortar(input) {
     fondo.querySelector('[data-a="entera"]').onclick = cierra;
     fondo.querySelector('[data-a="si"]').onclick = function() {
       if (!cr) return cierra();
-      cr.getCroppedCanvas({ maxWidth: 1600, maxHeight: 1600, imageSmoothingQuality: 'high' }).toBlob(function(b) {
-        if (!b || b.size < 2000) { aspFotosMal = true; cierra(); return; }   // el móvil no pudo recortar: se usa la foto entera
-        try {
+      var cvR = cr.getCroppedCanvas({ maxWidth: 1600, maxHeight: 1600, imageSmoothingQuality: 'high' });
+      // El móvil no pudo recortar (recorte vacío o de un solo color): se usa la foto entera, que se vuelve a comprobar al pagar
+      if (!cvR || lienzoVacio(cvR)) return cierra();
+      cvR.toBlob(function(b) {
+        if (!b || !b.size) { cierra(); return; }        try {
           var dt = new DataTransfer();
           dt.items.add(new File([b], f.name.replace(/\.\w+$/, '') + '-recortada.jpg', { type: 'image/jpeg' }));
           input.files = dt.files;
@@ -2262,6 +2414,8 @@ function aspRecortar(input) {
 }
 
 function aspPinta() {
+  fotosSincroniza();   // guarda en IndexedDB las fotos nuevas o quitadas
+  if (fotosArrancado && cur > 0) setTimeout(saveDraft, 0);   // y apunta en el borrador qué fotos hay (plan B)
   var cont = document.getElementById('aspCards'); if (!cont) return;
   cont.innerHTML = '';
   var prot = (document.getElementById('protName').value || '').trim();
@@ -2295,7 +2449,7 @@ function aspPinta() {
   });
   // Pareja, padres y hermanos: también foto o botones (cada uno con su propio <input type=file> en #aspInputs)
   asp.extra.forEach(function(p, i) {
-    p.id = p.id || ('x' + Date.now().toString(36) + i);
+    if (!p.id) { p.id = 'x' + Date.now().toString(36) + i; document.getElementById('aspectoFamilia').value = JSON.stringify(asp); setTimeout(saveDraft, 0); }
     var fid = aspInputExtra(p.id);
     var quitar = function() { var f = document.getElementById(fid); if (f) f.remove(); asp.extra.splice(i, 1); aspGuarda(); aspPinta(); };
     var t = aspTarjeta(p, ASP_TIT_CA[p.rol], quitar, true);
@@ -2350,7 +2504,10 @@ function aspRecuadro(f, n) {
     fondo.querySelector('[data-a="no"]').onclick = function() { cierra(null); };
     fondo.querySelector('[data-a="si"]').onclick = function() {
       if (!cr) return cierra(null);
-      cr.getCroppedCanvas({ maxWidth: 1200, maxHeight: 1200, imageSmoothingQuality: 'high' }).toBlob(function(b) { cierra(b && b.size > 2000 ? b : null); }, 'image/jpeg', 0.92);
+      var cvG = cr.getCroppedCanvas({ maxWidth: 1200, maxHeight: 1200, imageSmoothingQuality: 'high' });
+      // Recorte vacío (pasa en algunos móviles): se avisa, en vez de tratarlo como «No sale en la foto»
+      if (!cvG || lienzoVacio(cvG)) return cierra('fallo');
+      cvG.toBlob(function(b) { cierra(b && b.size ? b : 'fallo'); }, 'image/jpeg', 0.92);
     };
   }); });
 }
@@ -2359,10 +2516,12 @@ var aspFotosMal = false;   // alguna foto elegida no se ha podido leer o recorta
 async function aspGrupo(input) {
   var f = input.files[0]; if (!f) return;
   aspGrupoUsado = true;
+  var fallidos = [];
   var ninos = aspNinos();
   for (var i = 0; i < ninos.length; i++) {
     var b = null;
     try { b = await aspRecuadro(f, ninos[i]); } catch (e) {}
+    if (b === 'fallo') { fallidos.push(ninos[i]); b = null; }
     if (b) {
       try {
         var dt = new DataTransfer();
@@ -2372,8 +2531,9 @@ async function aspGrupo(input) {
     }
   }
   input.value = ''; aspPinta();
+  if (fallidos.length) alert('No hem pogut retallar la cara de ' + fallidos.join(', ') + '. Torna-ho a provar o puja una foto només seva a la seva targeta.');
 }
-function aspAdd(rol) { asp.extra.push({ rol: rol }); aspGuarda(); aspPinta(); }
+function aspAdd(rol) { asp.extra.push({ rol: rol, id: 'x' + Date.now().toString(36) }); aspGuarda(); aspPinta(); }   // con id desde el principio: así su foto vuelve con el borrador
 
 // Al enviar: las fotos de los familiares se juntan en una sola imagen, cada una con su nombre debajo,
 // para que la ficha de personajes sepa quién es quién
@@ -2471,6 +2631,8 @@ ninosCarga();
 aspCarga();
 iaCarga();
 aspPinta();
+// Fotos del borrador: vuelven desde IndexedDB; si no hay borrador, se borran las que quedaran
+(function () { var hay = false; try { hay = !!localStorage.getItem(DRAFT_KEY); } catch (e) {} if (hay) fotosRecupera(); else fotosBorraTodas().then(function () { fotosListas = true; fotosArrancado = true; fotosRecuperadasOk(); }); })();
 window.addEventListener('load', aspPinta);   // por si los nombres llegan desde la web (más abajo)
 // Datos que llegan desde «Haz la portada» de la web: nombre, niños, quién es, estilo de portada y si es su propia historia
 (function () {
