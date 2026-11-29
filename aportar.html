@@ -149,7 +149,7 @@ async function carga() {
     var p = j.prot, q = j.quien;
     document.title = 'Recuerdos de ' + p + ' · Tale Us Stories';
     $('titulo').textContent = '¿Nos ayudas con los recuerdos de ' + p + '?';
-    $('intro').textContent = (q ? q + ' está preparando' : 'Están preparando') + ' un cuento ilustrado con la historia real de ' + p + ', para regalar. Tus recuerdos lo harán todavía más especial: una anécdota, cómo era de pequeño o de pequeña, algo que solo sabes tú. Y si tienes fotos, mejor todavía.';
+    $('intro').textContent = (q && q === p ? p + ' está preparando un cuento ilustrado con su propia historia, para regalar.' : (q ? q + ' está preparando' : 'Están preparando') + ' un cuento ilustrado con la historia real de ' + p + ', para regalar.') + ' Tus recuerdos lo harán todavía más especial: una anécdota, cómo era de pequeño o de pequeña, algo que solo sabes tú. Y si tienes fotos, mejor todavía.';
     document.querySelectorAll('.G-prot').forEach(function (s) { s.textContent = p; });
     if (j.g) {
       var oa = j.g === 'f' ? 'a' : 'o';
