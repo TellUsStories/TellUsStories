@@ -158,7 +158,7 @@ async function carga() {
     var p = j.prot, q = j.quien;
     document.title = 'Records de ' + p + ' · Tale Us Stories';
     $('titulo').textContent = 'Ens ajudes amb els records de ' + p + '?';
-    $('intro').textContent = (q ? q + ' està preparant' : 'Estan preparant') + ' un conte il·lustrat amb la història real de ' + p + ', per regalar. Els teus records el faran encara més especial: una anècdota, com era de petit o de petita, alguna cosa que només saps tu. I si tens fotos, encara millor.';
+    $('intro').textContent = (q && q === p ? p + ' està preparant un conte il·lustrat amb la seva pròpia història, per regalar.' : (q ? q + ' està preparant' : 'Estan preparant') + ' un conte il·lustrat amb la història real de ' + p + ', per regalar.') + ' Els teus records el faran encara més especial: una anècdota, com era de petit o de petita, alguna cosa que només saps tu. I si tens fotos, encara millor.';
     document.querySelectorAll('.G-prot').forEach(function (s) { s.textContent = p; });
     if (j.g) {
       var pe = j.g === 'f' ? 'petita' : 'petit';
