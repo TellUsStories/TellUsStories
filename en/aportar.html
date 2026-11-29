@@ -158,7 +158,7 @@ async function carga() {
     var p = j.prot, q = j.quien;
     document.title = p + '’s memories · Tale Us Stories';
     $('titulo').textContent = 'Will you help us with ' + p + '’s memories?';
-    $('intro').textContent = (q ? q + ' is preparing' : 'Someone is preparing') + ' an illustrated storybook with ' + p + '’s real story, as a gift. Your memories will make it even more special: an anecdote, what they were like as a child, something only you know. And if you have photos, even better.';
+    $('intro').textContent = (q && q === p ? p + ' is preparing an illustrated storybook with their own story, as a gift.' : (q ? q + ' is preparing' : 'Someone is preparing') + ' an illustrated storybook with ' + p + '’s real story, as a gift.') + ' Your memories will make it even more special: an anecdote, what they were like as a child, something only you know. And if you have photos, even better.';
     document.querySelectorAll('.G-prot').forEach(function (s) { s.textContent = p; });
     muestra('app');
   } catch (e) { $('errorTxt').textContent = 'We couldn’t connect. Check your connection and try again.'; muestra('error'); }
