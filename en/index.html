@@ -398,6 +398,7 @@
 </style>
 <style>.idioma{display:inline-flex;align-items:center;gap:5px;font:600 12px/1 system-ui,-apple-system,sans-serif;letter-spacing:1px;color:#8C6A55;white-space:nowrap}.idioma a{color:#8C6A55;text-decoration:none;padding:6px 2px;opacity:.75}.idioma a:hover{opacity:1;text-decoration:underline}.idioma a[aria-current]{color:#4A2C1F;opacity:1;font-weight:800}.idioma span{opacity:.5}.nav-der{display:flex;align-items:center;gap:14px;flex-shrink:0}.idioma-flot{position:absolute;top:12px;right:16px;z-index:40}@media (max-width:600px){.nav-der{gap:10px}}@media (max-width:400px){.nav-der{gap:8px}.nav-der .pill{padding:9px 12px;font-size:13px;white-space:nowrap}}@media (max-width:900px){nav .wrap{position:relative}.menu li.menu-idioma{display:block!important;position:absolute;top:0;right:max(20px,env(safe-area-inset-right,0px))}.menu-idioma .idioma{font-size:11px}.menu-idioma .idioma a{padding:5px 2px}}</style>
 <script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-idioma]');if(a){try{localStorage.setItem('tus_idioma',a.getAttribute('data-idioma'))}catch(x){}}});</script>
+<style>/* 1/12: botón del vale regalo junto al principal */.ctas{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}.boton-vale{background:transparent;border:2px solid var(--tinta);box-shadow:none;padding:14px 26px}.boton-vale:hover{background:var(--tinta);color:#FBF8F3;box-shadow:none}</style>
 </head>
 <body>
 
@@ -422,7 +423,7 @@
       <span class="lema">Dreams, fears and a thousand adventures.</span>
     </h1>
     <p class="hero-texto">Before the label, there was a whole person. You tell us your story, or that of someone special, with voice notes, and we turn it into a personalised storybook, illustrated in watercolour style and more than 25 pages long, for the children to discover.</p>
-    <div class="ctas"><a class="boton" href="#portada">Create the book →</a></div>
+    <div class="ctas"><a class="boton" href="#portada">Create the book →</a><a class="boton boton-vale" href="/en/vale-regalo">Give a Christmas gift voucher</a></div>
   </div>
   <div class="pila" id="pila" aria-hidden="true"></div>
 </header>
@@ -545,6 +546,7 @@
     <a class="ocasion" href="/en/regalo-dia-de-la-madre"><b>Mother’s Day</b><span>First Sunday of May (in Spain)</span></a>
     <a class="ocasion" href="/en/regalo-dia-del-padre"><b>Father’s Day</b><span>19 March (in Spain)</span></a>
     <a class="ocasion" href="/en/libro-personalizado-abuelos"><b>Grandparents’ Day</b><span>26 July (in Spain)</span></a>
+    <a class="ocasion" href="/en/vale-regalo"><b>Gift voucher</b><span>Give it now, write it later</span></a>
     <a class="ocasion" href="/en/regalo-navidad-original"><b>Christmas</b><span>Order it 3 weeks in advance</span></a>
     <a class="ocasion" href="/en/regalo-cumpleanos"><b>A birthday</b><span>Even better if it’s a big one</span></a>
     <a class="ocasion" href="/en/regalo-jubilacion"><b>A retirement</b><span>A whole life in a book</span></a>
