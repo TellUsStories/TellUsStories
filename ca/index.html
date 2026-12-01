@@ -395,10 +395,11 @@
 </style>
 <style>.idioma{display:inline-flex;align-items:center;gap:5px;font:600 12px/1 system-ui,-apple-system,sans-serif;letter-spacing:1px;color:#8C6A55;white-space:nowrap}.idioma a{color:#8C6A55;text-decoration:none;padding:6px 2px;opacity:.75}.idioma a:hover{opacity:1;text-decoration:underline}.idioma a[aria-current]{color:#4A2C1F;opacity:1;font-weight:800}.idioma span{opacity:.5}.nav-der{display:flex;align-items:center;gap:14px;flex-shrink:0}.idioma-flot{position:absolute;top:12px;right:16px;z-index:40}@media (max-width:600px){.nav-der{gap:10px}}@media (max-width:400px){.nav-der{gap:8px}.nav-der .pill{padding:9px 12px;font-size:13px;white-space:nowrap}}@media (max-width:900px){nav .wrap{position:relative}.menu li.menu-idioma{display:block!important;position:absolute;top:0;right:max(20px,env(safe-area-inset-right,0px))}.menu-idioma .idioma{font-size:11px}.menu-idioma .idioma a{padding:5px 2px}}</style>
 <script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-idioma]');if(a){try{localStorage.setItem('tus_idioma',a.getAttribute('data-idioma'))}catch(x){}}});</script>
+<style>/* 1/12: botón del vale regalo junto al principal */.ctas{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}.boton-vale{background:transparent;border:2px solid var(--tinta);box-shadow:none;padding:14px 26px}.boton-vale:hover{background:var(--tinta);color:#FBF8F3;box-shadow:none}</style>
 </head>
 <body>
 <a class="aviso-navidad" id="aviso-navidad" href="/ca/regalo-navidad-original" data-reyes="Per a Reis arriba si el demanes abans del 18 de desembre."><b>Conte personalitzat per Nadal: demana'l abans del 7 de desembre.</b> <span>Veure dates</span></a>
-<script>(function(){var h=new Date(),y=h.getFullYear(),n=new Date(y,11,7,23,59),r=new Date(y,11,18,23,59),a=document.getElementById("aviso-navidad");if(!a)return;var m=h.getMonth();if(m===0&&h.getDate()>6||m>0&&m<10){a.style.display="none";return}if(h>n&&h<=r){a.querySelector("b").textContent=a.getAttribute("data-reyes")}else if(h>r){a.style.display="none"}})();</script>
+<script>(function(){var h=new Date(),y=h.getFullYear(),n=new Date(y,11,7,23,59),r=new Date(y,11,18,23,59),a=document.getElementById("aviso-navidad");if(!a)return;var m=h.getMonth();if(m===0&&h.getDate()>6||m>0&&m<10){a.style.display="none";return}if(h>n&&h<=r){a.querySelector("b").textContent=a.getAttribute("data-reyes")}else if(h>r){a.href="/ca/vale-regalo";a.querySelector("b").textContent="Ja no arriba el llibre? Regala el val i fes el regal aquest Nadal.";a.querySelector("span").textContent="Veure el val"}})();</script>
 <nav><div class="wrap">
   <div class="marca"><a class="logo" href="/ca/">Tale Us<br>Stories<span></span></a><span class="slogan">La vostra història, el seu conte preferit.</span></div>
   <ul class="menu">
@@ -420,7 +421,7 @@
       <span class="lema">Somnis, pors i mil aventures.</span>
     </h1>
     <p class="hero-texto">Abans de l'etiqueta hi havia una persona sencera. Ens expliques la teva història, o la d'algú especial, amb notes de veu i la convertim en un conte personalitzat, il·lustrat amb estil aquarel·la i de més de 25 pàgines, perquè els nens la descobreixin.</p>
-    <div class="ctas"><a class="boton" href="#portada">Crea el llibre →</a></div>
+    <div class="ctas"><a class="boton" href="#portada">Crea el llibre →</a><a class="boton boton-vale" href="/ca/vale-regalo">Regala el val de Nadal</a></div>
   </div>
   <div class="pila" id="pila" aria-hidden="true"></div>
 </header>
@@ -543,6 +544,7 @@
     <a class="ocasion" href="/ca/regalo-dia-de-la-madre"><b>Dia de la Mare</b><span>Primer diumenge de maig</span></a>
     <a class="ocasion" href="/ca/regalo-dia-del-padre"><b>Dia del Pare</b><span>19 de març</span></a>
     <a class="ocasion" href="/ca/libro-personalizado-abuelos"><b>Dia dels Avis</b><span>26 de juliol</span></a>
+    <a class="ocasion" href="/ca/vale-regalo"><b>Val regal</b><span>El dones ara, l'escriviu després</span></a>
     <a class="ocasion" href="/ca/regalo-navidad-original"><b>Nadal</b><span>Demana'l amb 3 setmanes de marge</span></a>
     <a class="ocasion" href="/ca/regalo-cumpleanos"><b>Un aniversari</b><span>Millor si és rodó</span></a>
     <a class="ocasion" href="/ca/regalo-jubilacion"><b>Una jubilació</b><span>Tota una vida en un llibre</span></a>
