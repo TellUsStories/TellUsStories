@@ -200,12 +200,39 @@
     if (a) return [frase, a + nombre];
     return [frase, nombre];
   }
+  // Mensaje de recuerdo (o.recuerdo = código, o.recuerdoQuien = quién lo deja): QR a taleusstories.com/recuerdo/?c=…
+  // Necesita la librería qrcode-generator (window.qrcode); si no está o el código no es válido, la página sale sin QR.
+  var QRTXT = {
+    es: function (q) { return 'Escanea: ' + q + ' te ha dejado un mensaje para siempre'; },
+    ca: function (q) { return 'Escaneja’m: ' + q + ' t’ha deixat un missatge per sempre'; },
+    en: function (q) { return 'Scan me: ' + q + ' left you a message to keep forever'; }
+  };
+  var QRQUIEN = { es: 'mamá', ca: 'la mare', en: 'mum' };
+  function qrSvg(url, mm, color) {
+    if (typeof window === 'undefined' || typeof window.qrcode !== 'function') return '';
+    var q = window.qrcode(0, 'M'); q.addData(url); q.make();
+    var n = q.getModuleCount(), m = 2, d = '';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) d += 'M' + (c + m) + ' ' + (r + m) + 'h1v1h-1z';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (n + 2 * m) + ' ' + (n + 2 * m) + '" shape-rendering="crispEdges" style="display:block;width:' + mm + 'mm;height:' + mm + 'mm;margin:0 auto"><path d="' + d + '" fill="' + color + '"/></svg>';
+  }
+  function bloqueQR(o, d, abajo) {
+    var id = String(o.recuerdo || '').trim();
+    if (!/^[a-z0-9]{16}$/.test(id)) return '';
+    var L = String(o.idioma || 'es').slice(0, 2).toLowerCase(); if (!QRTXT[L]) L = 'es';
+    var svg = qrSvg('https://taleusstories.com/recuerdo/?c=' + id, 24, '#3A2A1E');
+    if (!svg) return '';
+    var quien = String(o.recuerdoQuien || '').trim() || QRQUIEN[L];
+    return '<div style="position:absolute;left:16mm;right:16mm;bottom:' + abajo + 'mm;text-align:center">' +
+      '<div style="font-family:\'Cormorant Garamond\',serif;font-style:italic;font-weight:500;font-size:5.4mm;line-height:1.3;margin:0 auto 3mm;max-width:110mm;color:' + d.titulo + '">' + esc(QRTXT[L](quien)) + '</div>' + svg + '</div>';
+  }
   function cierre(o) {
     var T = CIERRE[String(o.idioma || 'es').slice(0, 2).toLowerCase()] || CIERRE.es;
     var d = TUSPortadas.diseno(o.diseno), M = SANGRADO + 11, espejo = o.izquierda ? 'transform:scaleX(-1);' : '';
     var prota = String(o.prota || '').trim(), ninos = String(o.ninos || '').trim();
     // El libro es para la protagonista y para los ni\u00f1os: los dos nombres con la misma letra, tama\u00f1o y color
     var para = prota ? [prota, ninos] : [ninos, ''];
+    // Con QR, el texto sube un poco para dejarle sitio encima del logo
+    var qr = bloqueQR(o, d, 46), conQR = !!qr;
     // Libro en memoria de alguien que ya no está (o.memoria): «En memoria de» + su nombre, una frase y para quién es
     if (o.memoria && prota) {
       var cor = "font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;color:" + d.titulo + ';';
@@ -217,14 +244,14 @@
         '<div style="position:absolute;inset:' + M + 'mm;overflow:hidden;background:' + PAPEL + ';box-shadow:0 .6mm 1.6mm rgba(40,25,10,.25)">' +
           '<div style="position:absolute;inset:2.6mm;border:.6mm solid ' + d.titulo + '"></div>' +
           '<div style="position:absolute;inset:3.9mm;border:.25mm solid ' + d.titulo + '"></div>' +
-          '<div style="position:absolute;left:14mm;right:14mm;top:44%;transform:translateY(-50%);text-align:center">' +
+          '<div style="position:absolute;left:14mm;right:14mm;top:' + (conQR ? '36%' : '44%') + ';transform:translateY(-50%) scale(' + (conQR ? '.86' : '1') + ');text-align:center">' +
             '<div style="font-family:\'Dancing Script\',cursive;font-weight:500;font-size:26mm;line-height:1;color:' + d.titulo + '">' + T.fin + '</div>' + orn +
             '<div style="' + cor + 'font-size:8mm;line-height:1.3">' + esc(artCa(o, T.memoria, prota)[0]) + '</div>' +
             '<div style="' + ama + 'font-size:22mm;line-height:1.05;margin-top:1mm">' + esc(artCa(o, T.memoria, prota)[1]) + '</div>' +
             (frase ? '<div style="' + cor + 'font-size:6.2mm;line-height:1.45;margin:6mm auto 0;max-width:120mm;opacity:.9">' + esc(frase) + '</div>' : '') +
             (ninos ? orn + '<div style="' + cor + 'font-size:7mm;line-height:1.3">' + T.carinoPara + '</div>' +
               '<div style="' + ama + 'font-size:' + (ninos.length > 22 ? 13 : 17) + 'mm;line-height:1.1;margin-top:2mm">' + esc(ninos) + '</div>' : '') +
-          '</div>' +
+          '</div>' + qr +
           '<div style="position:absolute;left:0;right:0;bottom:20mm;text-align:center;font-family:\'Bricolage Grotesque\',\'Arial Black\',sans-serif;font-weight:800;font-size:5.2mm;letter-spacing:1.2mm;line-height:1.15;color:' + d.titulo + '">TALE US<br>STORIES' +
             '<i style="display:block;width:11mm;height:.9mm;margin:2mm auto 0;border-radius:1mm;background:' + d.titulo + '"></i></div>' +
         '</div>' +
@@ -235,14 +262,14 @@
       '<div style="position:absolute;inset:' + M + 'mm;overflow:hidden;background:' + PAPEL + ';box-shadow:0 .6mm 1.6mm rgba(40,25,10,.25)">' +
         '<div style="position:absolute;inset:2.6mm;border:.6mm solid ' + d.titulo + '"></div>' +
         '<div style="position:absolute;inset:3.9mm;border:.25mm solid ' + d.titulo + '"></div>' +
-        '<div style="position:absolute;left:12mm;right:12mm;top:42%;transform:translateY(-50%);text-align:center">' +
+        '<div style="position:absolute;left:12mm;right:12mm;top:' + (conQR ? '36%' : '42%') + ';transform:translateY(-50%);text-align:center">' +
           '<div style="font-family:\'Dancing Script\',cursive;font-weight:500;font-size:30mm;line-height:1;color:' + d.titulo + '">' + T.fin + '</div>' +
           '<div style="color:#E3A93C;font-size:7mm;line-height:1;margin:6mm 0 9mm">\u2605</div>' +
           (para[0] ? '<div style="font-family:\'Cormorant Garamond\',serif;font-style:italic;font-weight:500;font-size:8mm;line-height:1.4;color:' + d.titulo + '">' + esc(prota ? artCa(o, T.hechoPara, para[0])[0] : T.hechoPara) + '</div>' +
             '<div style="font-family:\'Amatic SC\',cursive;font-weight:700;font-size:18mm;line-height:1.1;letter-spacing:.6mm;margin-top:2mm;color:' + d.nombreCol + '">' + esc(prota ? artCa(o, T.hechoPara, para[0])[1] : para[0]) + '</div>' +
             (para[1] ? '<div style="font-family:\'Cormorant Garamond\',serif;font-style:italic;font-weight:500;font-size:8mm;line-height:1.4;margin-top:2mm;color:' + d.titulo + '">' + T.yPara + '</div>' +
               '<div style="font-family:\'Amatic SC\',cursive;font-weight:700;font-size:18mm;line-height:1.1;letter-spacing:.6mm;margin-top:2mm;color:' + d.nombreCol + '">' + esc(para[1]) + '</div>' : '') : '') +
-        '</div>' +
+        '</div>' + qr +
         '<div style="position:absolute;left:0;right:0;bottom:22mm;text-align:center;font-family:\'Bricolage Grotesque\',\'Arial Black\',sans-serif;font-weight:800;font-size:5.2mm;letter-spacing:1.2mm;line-height:1.15;color:' + d.titulo + '">TALE US<br>STORIES' +
           '<i style="display:block;width:11mm;height:.9mm;margin:2mm auto 0;border-radius:1mm;background:' + d.titulo + '"></i></div>' +
       '</div>' +
