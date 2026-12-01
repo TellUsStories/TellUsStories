@@ -1106,6 +1106,7 @@ function go(n) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
   marcaPaso(n);
   recordatorioAvisa('paso', n);
+  saveDraft(); borradorServidor();
   invitaPinta(n);
 }
 
@@ -1495,7 +1496,9 @@ function fotosSincroniza() {
       if (enviado) return;
       return fotosTx('readwrite', function (st) {
         quitar.forEach(function (id) { st.delete(id); delete fotosEnDb[id]; });
-        rs.forEach(function (r) { if (r.b) { st.put({ blob: r.b, nombre: r.f.name || 'foto.jpg' }, r.id); fotosEnDb[r.id] = r.f; } else { st.delete(r.id); delete fotosEnDb[r.id]; } });
+        setTimeout(fotosServidor, 50);   // 1/12: copia también en el servidor
+        quitar.forEach(function (id) { delete fotosRed[id]; });
+        rs.forEach(function (r) { if (r.b) { st.put({ blob: r.b, nombre: r.f.name || 'foto.jpg' }, r.id); fotosEnDb[r.id] = r.f; fotosRed[r.id] = r.b; } else { st.delete(r.id); delete fotosEnDb[r.id]; } });
       });
     });
   }).catch(function () {});
@@ -1622,8 +1625,70 @@ function saveDraft() {
     var t = document.querySelector('.tone-opt.selected');
     d.tone = t ? t.dataset.valor : '';
     localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+    borradorUltimo = d;
   } catch (e) {}
 }
+
+// 1/12/2026 (Cris: «que si entras por WhatsApp o Instagram siga funcionando igual»): esos navegadores pueden borrar
+// lo guardado al cerrarse. Copia del borrador en el servidor (textos y elecciones, sin fotos) al cambiar de paso y al
+// salir; si se abre en otro navegador, se ofrece mandar por email un enlace (?b=…) para seguir donde lo dejó.
+var BORR_T = 'tus_borrador_t', borradorUltimo = null, borrOfrecido = false;
+var BORR_TXT = {
+  es: { hay: function (p) { return 'Ya habías empezado una historia con este email' + (p ? ' (ibas por el paso ' + p + ')' : '') + '. ¿Quieres seguir donde lo dejaste?'; }, si: 'Sí, envíame el enlace', no: 'No, empiezo de nuevo', ok: function (e) { return 'Te lo hemos enviado a ' + e + '. Ábrelo y seguirás donde lo dejaste (mira también en spam).'; } },
+  ca: { hay: function (p) { return 'Ja havies començat una història amb aquest email' + (p ? ' (anaves pel pas ' + p + ')' : '') + '. Vols continuar on ho vas deixar?'; }, si: 'Sí, envia\'m l\'enllaç', no: 'No, començo de nou', ok: function (e) { return 'T\'ho hem enviat a ' + e + '. Obre\'l i continuaràs on ho vas deixar (mira també a la carpeta de correu brossa).'; } },
+  en: { hay: function (p) { return 'You had already started a story with this email' + (p ? ' (you were on step ' + p + ')' : '') + '. Would you like to continue where you left off?'; }, si: 'Yes, send me the link', no: 'No, start again', ok: function (e) { return 'We have sent it to ' + e + '. Open it and you will continue where you left off (check your spam folder too).'; } }
+};
+function borrIdioma() { var l = (document.documentElement.lang || 'es').slice(0, 2); return BORR_TXT[l] ? l : 'es'; }
+function borradorServidor(forzar, alSalir) {
+  try {
+    if (enviado || !borradorUltimo) return;
+    var em = (document.getElementById('email').value || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return;
+    var t = ''; try { t = localStorage.getItem(BORR_T) || ''; } catch (e) {}
+    var cuerpo = JSON.stringify({ accion: 'borrador', email: em, t: t, d: borradorUltimo, paso: (cur || 0) + 1, idioma: borrIdioma(), prot: (document.getElementById('protName').value || '').trim(), propia: (typeof narrator !== 'undefined' && narrator === 'protagonist') ? 1 : 0, forzar: forzar ? 1 : 0 });
+    var pr = fetch('/api/recordatorio', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: !!alSalir && cuerpo.length < 60000, body: cuerpo });
+    if (alSalir) return;
+    pr.then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.t) { try { localStorage.setItem(BORR_T, j.t); } catch (e) {} fotosServidor(); }
+      else if (j && j.existe && !borrOfrecido) { borrOfrecido = true; borradorOfrece(em, j.paso); }
+    }).catch(function () {});
+  } catch (e) {}
+}
+// Las fotos (ya reducidas a 1600 px) también van al servidor, una a una, con el enlace secreto del borrador
+var fotosRed = {}, fotosEnSrv = {};
+function fotosServidor() {
+  try {
+    if (enviado) return;
+    var t = ''; try { t = localStorage.getItem(BORR_T) || ''; } catch (e) {}
+    if (!t) return;   // aún no hay copia del borrador: se suben cuando la haya
+    Object.keys(fotosRed).forEach(function (id) {
+      var blob = fotosRed[id];
+      if (!blob || fotosEnSrv[id] === blob) return;
+      fotosEnSrv[id] = blob;
+      fetch('/api/recordatorio?accion=foto&t=' + encodeURIComponent(t) + '&id=' + encodeURIComponent(id), { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob })
+        .then(function (r) { if (!r.ok && fotosEnSrv[id] === blob) delete fotosEnSrv[id]; })
+        .catch(function () { if (fotosEnSrv[id] === blob) delete fotosEnSrv[id]; });
+    });
+  } catch (e) {}
+}
+function borradorOfrece(em, paso) {
+  var T = BORR_TXT[borrIdioma()];
+  var b = document.createElement('div');
+  b.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#4A2C1F;color:#FBFAF7;font:600 14px/1.45 system-ui,sans-serif;padding:14px 16px;border-radius:16px;box-shadow:0 8px 20px rgba(0,0,0,.25);display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;width:min(520px,calc(100% - 32px))';
+  var p = document.createElement('div'); p.style.flexBasis = '100%'; p.textContent = T.hay(paso);
+  var si = document.createElement('button'); si.type = 'button'; si.textContent = T.si; si.style.cssText = 'all:unset;cursor:pointer;background:#FBFAF7;color:#4A2C1F;padding:8px 14px;border-radius:100px';
+  var no = document.createElement('button'); no.type = 'button'; no.textContent = T.no; no.style.cssText = 'all:unset;cursor:pointer;text-decoration:underline';
+  si.onclick = function () {
+    fetch('/api/recordatorio', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'recuperar', email: em }) }).catch(function () {});
+    p.textContent = T.ok(em); si.remove(); no.remove();
+    setTimeout(function () { if (b.parentNode) b.remove(); }, 20000);
+  };
+  no.onclick = function () { b.remove(); borradorServidor(true); };
+  b.appendChild(p); b.appendChild(si); b.appendChild(no);
+  document.body.appendChild(b);
+}
+window.addEventListener('pagehide', function () { saveDraft(); borradorServidor(false, true); });
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { saveDraft(); borradorServidor(false, true); } });
 
 // Aviso al volver: se retoma el borrador guardado, con opción de empezar de cero
 function avisoBorrador() {
@@ -2622,6 +2687,29 @@ function aspTexto() {
 }
 // Las tarjetas de «¿Cómo son?» se pintan al llegar a esa pantalla (en go), no a cada tecla: en iPhone dejaba la pantalla en blanco al escribir
 
+// Enlace del email (?b=…): trae el borrador guardado en el servidor y recarga para seguir donde lo dejó
+(function () {
+  var q = new URLSearchParams(location.search), t = q.get('b'); if (!t) return;
+  fetch('/api/recordatorio?accion=borrador&t=' + encodeURIComponent(t)).then(function (r) { return r.json(); }).then(function (j) {
+    q.delete('b'); var url = location.pathname + (q.toString() ? '?' + q.toString() : '');
+    if (!(j && j.d)) { try { history.replaceState(history.state, '', url); } catch (e) {} return; }
+    // enviado = true: al recargar, esta página (vacía) no debe guardar encima del borrador recuperado
+    enviado = true;
+    // Las fotos: se traen del servidor y se dejan en IndexedDB, de donde el formulario las recupera al recargar
+    var ids = (j.d.fotos || []).filter(function (x) { return x !== 'fileInput'; });
+    if ((j.d.fotos || []).indexOf('fileInput') >= 0) ids.push('otra_0', 'otra_1', 'otra_2');
+    Promise.all(ids.map(function (id) {
+      return fetch('/api/recordatorio?accion=foto&t=' + encodeURIComponent(t) + '&id=' + encodeURIComponent(id))
+        .then(function (r) { return r.ok ? r.blob() : null; }).catch(function () { return null; })
+        .then(function (b) { return { id: id, b: b }; });
+    })).then(function (rs) {
+      return fotosTx('readwrite', function (st) { st.clear(); rs.forEach(function (r) { if (r.b && r.b.size) st.put({ blob: r.b, nombre: 'foto.jpg' }, r.id); }); }).catch(function () {});
+    }).then(function () {
+      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(j.d)); localStorage.setItem(BORR_T, t); } catch (e) {}
+      location.replace(url);
+    });
+  }).catch(function () {});
+})();
 document.getElementById('prog').style.width = '0%';
 loadDraft();
 ninosCarga();
