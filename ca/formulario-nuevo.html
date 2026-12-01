@@ -623,6 +623,13 @@
     <div class="hint" style="margin-top:8px">Si tens dubtes amb les fotos, millor tria veure'ls.</div>
   </div>
 
+  <!-- Mensaje de recuerdo: nota de voz o vídeo por QR en la página de Fin (gratis, 1/12/2026) -->
+  <div class="field" id="recuerdoBox">
+    <label for="recuerdoSi" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="recuerdoSi" onchange="document.getElementById('recuerdoMas').style.display=this.checked?'block':'none'" style="width:20px;height:20px;margin-top:2px;accent-color:#B65749;flex:none"><span style="text-transform:none;letter-spacing:0;font-size:15.5px;line-height:1.4">🎙️ Vull deixar un missatge de record dins del llibre</span></label>
+    <div class="hint" style="margin-top:6px">Una nota de veu o un vídeo que s’escolta escanejant un QR a l’última pàgina. És gratuït. El graveu després de pagar, amb calma (fins i tot quan ja tingueu el llibre).</div>
+    <div id="recuerdoMas" style="display:none;margin-top:12px"><label for="recuerdoQuien">Qui deixa el missatge?</label><input type="text" id="recuerdoQuien" maxlength="60" placeholder="Per exemple: la mare, el pare, l’àvia Carme"></div>
+  </div>
+
   <!-- La dirección va al final: pedirla al principio echa para atrás a mucha gente -->
   <div class="sdiv"><span>On enviem el llibre?</span></div>
   <div class="two">
@@ -1862,6 +1869,8 @@ async function submit() {
     narrator:        narrator === 'protagonist' ? 'protagonista' : 'otra_persona',
     // ¿Quiere ver los personajes antes? 'no' = sorpresa (Cris los valida sin enviárselos)
     validar_personajes: validarPers,
+    // Mensaje de recuerdo (QR en la página de Fin): 'si' si marcan la casilla
+    recuerdo: (document.getElementById('recuerdoSi') && document.getElementById('recuerdoSi').checked) ? 'si' : 'no',
     // Datos rápidos que antes no se enviaban
     d_hermanos:          val('siblings'),
     d_mascota:           val('pets'),
@@ -1936,6 +1945,15 @@ async function submit() {
   delete payload.fotos_aportadas;
 
   // Primero se paga: la historia se guarda aparte y solo empieza el libro cuando Stripe confirma el pago
+  // Mensaje de recuerdo: se crea su enlace privado (si falla, el pedido sigue sin QR y lo vemos en Make)
+  if (payload.recuerdo === 'si') {
+    payload.recuerdo_quien = val('recuerdoQuien') || (payload.relacion || '').toLowerCase() || 'la mare';
+    try {
+      var rr = await fetch('/api/recuerdo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'crear', quien: payload.recuerdo_quien, nino: payload.childName, g: gender, portada: selectedPortada, idioma: payload.idioma }) });
+      var rj = await rr.json();
+      if (rr.ok && rj.id) { payload.recuerdo_id = rj.id; payload.recuerdo_k = rj.k; } else { payload.recuerdo = 'error'; }
+    } catch (e) { payload.recuerdo = 'error'; }
+  }
   var pedido = 'TUS' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
   try {
     var res = await fetch(GUARDAR, {
