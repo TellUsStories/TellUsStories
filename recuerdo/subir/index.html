@@ -93,7 +93,7 @@ function pinta(d){
   var ms=d.mensajes||[], box=$('items');box.innerHTML='';$('lista').hidden=!ms.length;
   ms.slice().reverse().forEach(function(m){
     var it=document.createElement('div');it.className='item';
-    var b=document.createElement('b');b.textContent=t.de.replace('{Q}',may(m.quien||d.quien));it.append(b);
+    var b=document.createElement('b');b.textContent=may(m.quien||d.quien);it.append(b);
     var md=document.createElement(/^video\//.test(m.tipo)?'video':'audio');md.controls=true;md.preload='metadata';md.setAttribute('playsinline','');md.src='/api/recuerdo?c='+encodeURIComponent(c)+'&n='+m.n;it.append(md);
     var x=document.createElement('button');x.type='button';x.className='lnk';x.textContent=t.borrar;var seguro=false;
     x.onclick=function(){
