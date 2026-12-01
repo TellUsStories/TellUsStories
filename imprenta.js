@@ -200,14 +200,14 @@
     if (a) return [frase, a + nombre];
     return [frase, nombre];
   }
-  // Mensaje de recuerdo (o.recuerdo = código, o.recuerdoQuien = quién lo deja): QR a taleusstories.com/recuerdo/?c=…
+  // Mensaje de recuerdo (o.recuerdo = código): QR a taleusstories.com/recuerdo/?c=…
   // Necesita la librería qrcode-generator (window.qrcode); si no está o el código no es válido, la página sale sin QR.
+  // Sin nombre: el mensaje puede cambiar (y la persona que lo deja también) cuando quieran
   var QRTXT = {
-    es: function (q) { return 'Escanea: ' + q + ' te ha dejado un mensaje para siempre'; },
-    ca: function (q) { return 'Escaneja’m: ' + q + ' t’ha deixat un missatge per sempre'; },
-    en: function (q) { return 'Scan me: ' + q + ' left you a message to keep forever'; }
+    es: 'Escanéame: aquí te espera un mensaje para siempre',
+    ca: 'Escaneja’m: aquí t’espera un missatge per sempre',
+    en: 'Scan me: a message is waiting here for you, forever'
   };
-  var QRQUIEN = { es: 'mamá', ca: 'la mare', en: 'mum' };
   function qrSvg(url, mm, color) {
     if (typeof window === 'undefined' || typeof window.qrcode !== 'function') return '';
     var q = window.qrcode(0, 'M'); q.addData(url); q.make();
@@ -221,9 +221,8 @@
     var L = String(o.idioma || 'es').slice(0, 2).toLowerCase(); if (!QRTXT[L]) L = 'es';
     var svg = qrSvg('https://taleusstories.com/recuerdo/?c=' + id, 24, '#3A2A1E');
     if (!svg) return '';
-    var quien = String(o.recuerdoQuien || '').trim() || QRQUIEN[L];
     return '<div style="position:absolute;left:16mm;right:16mm;bottom:' + abajo + 'mm;text-align:center">' +
-      '<div style="font-family:\'Cormorant Garamond\',serif;font-style:italic;font-weight:500;font-size:5.4mm;line-height:1.3;margin:0 auto 3mm;max-width:110mm;color:' + d.titulo + '">' + esc(QRTXT[L](quien)) + '</div>' + svg + '</div>';
+      '<div style="font-family:\'Cormorant Garamond\',serif;font-style:italic;font-weight:500;font-size:5.4mm;line-height:1.3;margin:0 auto 3mm;max-width:110mm;color:' + d.titulo + '">' + esc(QRTXT[L]) + '</div>' + svg + '</div>';
   }
   function cierre(o) {
     var T = CIERRE[String(o.idioma || 'es').slice(0, 2).toLowerCase()] || CIERRE.es;
