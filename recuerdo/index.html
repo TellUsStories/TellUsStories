@@ -62,7 +62,7 @@ video{background:#000}
     // El más reciente arriba
     ms.slice().reverse().forEach(function(m){
       var b=el('div','msg');
-      if(ms.length>1)b.append(el('b',null,f(t.de,m.quien||d.quien)));
+      if(ms.length>1)b.append(el('b',null,may(m.quien||d.quien)));
       var v=/^video\//.test(m.tipo), md=document.createElement(v?'video':'audio');
       md.controls=true;md.preload='metadata';md.setAttribute('playsinline','');
       md.src='/api/recuerdo?c='+encodeURIComponent(c)+'&n='+m.n;
