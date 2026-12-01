@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Un mensaje para ti · Tale Us Stories</title>
+<title>Mensajes para ti · Tale Us Stories</title>
 <link rel="icon" href="/favicon.ico">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Caveat:wght@600;700&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
 <style>
@@ -16,8 +16,11 @@ body{font-family:Literata,Georgia,serif;color:#4A2C1F;background:#F7F1E8;min-hei
 .eti{font-family:'Bricolage Grotesque',Arial,sans-serif;font-weight:800;font-size:12px;letter-spacing:3px;color:#7A8674;margin-top:4px}
 h1{font-family:Caveat,cursive;font-weight:700;font-size:40px;line-height:1.05}
 .sub{font-size:15px;line-height:1.55;color:#6F5A4C}
-audio,video{width:100%;border-radius:16px}
-video{background:#000;box-shadow:3px 8px 20px rgba(58,42,26,.25)}
+.msg{width:100%;background:#fff;border:1px solid #E3D6C8;border-radius:18px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:8px;text-align:left}
+.msg b{font-family:Caveat,cursive;font-weight:700;font-size:26px;line-height:1;color:#4A2C1F}
+.msg small{font-size:12.5px;color:#8a7060}
+audio,video{width:100%;border-radius:12px}
+video{background:#000}
 .vacio{background:#fff;border:1px solid #E3D6C8;border-radius:16px;padding:18px;font-size:15px;line-height:1.55;color:#6F5A4C}
 .foot{font-size:12.5px;color:#8a7060;line-height:1.5;margin-top:10px}
 .foot a{color:#8C6A55}
@@ -26,33 +29,49 @@ video{background:#000;box-shadow:3px 8px 20px rgba(58,42,26,.25)}
 <script>
 (function(){
   var T={
-    es:{eti:'UN MENSAJE DE {Q}',t:'{N}, {q} tiene algo que decirte',t0:'{Q} tiene algo que decirte',sa:'Una nota de voz de {q} para que la guardes siempre junto a tu cuento.',sv:'Un recuerdo grabado por {q} para que lo guardes siempre junto a tu cuento.',vacio:'Todavía no hay ningún mensaje. Muy pronto {q} dejará aquí algo para ti.',pie:'Este enlace es privado: solo lo tiene quien tiene el libro.',para:'Un mensaje para',error:'Este enlace no existe o ya no está disponible.'},
-    ca:{eti:'UN MISSATGE DE {Q}',t:'{N}, {q} té una cosa per dir-te',t0:'{Q} té una cosa per dir-te',sa:'Una nota de veu de {q} perquè la guardis sempre amb el teu conte.',sv:'Un record gravat per {q} perquè el guardis sempre amb el teu conte.',vacio:'Encara no hi ha cap missatge. Ben aviat {q} et deixarà alguna cosa aquí.',pie:'Aquest enllaç és privat: només el té qui té el llibre.',para:'Un missatge per a',error:'Aquest enllaç no existeix o ja no està disponible.'},
-    en:{eti:'A MESSAGE FROM {Q}',t:'{N}, {q} has something to tell you',t0:'{Q} has something to tell you',sa:'A voice note from {q} for you to keep forever with your book.',sv:'A message recorded by {q} for you to keep forever with your book.',vacio:'There’s no message yet. Very soon {q} will leave something here for you.',pie:'This link is private: only those with the book have it.',para:'A message for',error:'This link doesn’t exist or is no longer available.'}
+    es:{eti:'MENSAJES PARA TI',eti1:'UN MENSAJE DE {Q}',t:'{N}, {q} tiene algo que decirte',t0:'{Q} tiene algo que decirte',tv:'{N}, tienes {X} mensajes',tv0:'Tienes {X} mensajes',sv:'Los ha grabado tu familia para que los guardes siempre junto a tu cuento.',s1:'Un recuerdo para que lo guardes siempre junto a tu cuento.',de:'De {Q}',vacio:'Todavía no hay ningún mensaje. Muy pronto tu familia dejará aquí algo para ti.',pie:'Este enlace es privado: solo lo tiene quien tiene el libro.',para:'Un mensaje para',error:'Este enlace no existe o ya no está disponible.',meses:['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],fe:'{d} de {m} de {a}'},
+    ca:{eti:'MISSATGES PER A TU',eti1:'UN MISSATGE DE {Q}',t:'{N}, {q} té una cosa per dir-te',t0:'{Q} té una cosa per dir-te',tv:'{N}, tens {X} missatges',tv0:'Tens {X} missatges',sv:'Te’ls ha gravat la teva família perquè els guardis sempre amb el teu conte.',s1:'Un record perquè el guardis sempre amb el teu conte.',de:'De {Q}',vacio:'Encara no hi ha cap missatge. Ben aviat la teva família et deixarà alguna cosa aquí.',pie:'Aquest enllaç és privat: només el té qui té el llibre.',para:'Un missatge per a',error:'Aquest enllaç no existeix o ja no està disponible.',meses:['de gener','de febrer','de març','d’abril','de maig','de juny','de juliol','d’agost','de setembre','d’octubre','de novembre','de desembre'],fe:'{d} {m} de {a}'},
+    en:{eti:'MESSAGES FOR YOU',eti1:'A MESSAGE FROM {Q}',t:'{N}, {q} has something to tell you',t0:'{Q} has something to tell you',tv:'{N}, you have {X} messages',tv0:'You have {X} messages',sv:'Your family recorded them for you to keep forever with your book.',s1:'A keepsake for you to keep forever with your book.',de:'From {Q}',vacio:'There’s no message yet. Very soon your family will leave something here for you.',pie:'This link is private: only those with the book have it.',para:'A message for',error:'This link doesn’t exist or is no longer available.',meses:['January','February','March','April','May','June','July','August','September','October','November','December'],fe:'{d} {m} {a}'}
   };
   var w=document.getElementById('w');
   function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
   function fin(L){var f=el('p','foot');f.append(T[L].pie);f.append(document.createElement('br'));var a=el('a',null,'taleusstories.com');a.href='/';f.append(a);w.append(f)}
+  function may(s){s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)}
   var c=new URLSearchParams(location.search).get('c')||'';
   fetch('/api/recuerdo?c='+encodeURIComponent(c)).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(x){
     w.querySelector('.sub').remove();
     if(!x.ok){w.append(el('p','vacio',T.es.error));fin('es');return}
-    var d=x.j, L=T[d.idioma]?d.idioma:'es', t=T[L];
+    var d=x.j, L=T[d.idioma]?d.idioma:'es', t=T[L], ms=d.mensajes||[];
     document.documentElement.lang=L;
-    var q=d.quien||'', Q=q.charAt(0).toUpperCase()+q.slice(1);
-    function f(s){return s.replace('{q}',q).replace('{Q}',Q).replace('{N}',d.nino||'')}
+    function f(s,q){q=q||'';return s.replace('{q}',q).replace('{Q}',may(q)).replace('{N}',d.nino||'').replace('{X}',ms.length)}
+    function fecha(iso){var x=new Date(iso);if(isNaN(x))return '';return t.fe.replace('{d}',x.getDate()).replace('{m}',t.meses[x.getMonth()]).replace('{a}',x.getFullYear())}
     var cv=el('div','cover');cv.style.backgroundImage='url(/img/portadas/'+(d.portada||'1')+'-mini.jpg)';
     if(d.nino){var s=el('span');s.append(t.para);s.append(document.createElement('br'));s.append(d.nino);cv.append(s)}
     w.append(cv);
-    w.append(el('div','eti',f(t.eti).toUpperCase()));
-    w.append(el('h1',null,f(d.nino?t.t:t.t0)));
-    if(!d.tiene){w.append(el('p','vacio',f(t.vacio)));fin(L);return}
-    var video=/^video\//.test(d.tipo);
-    w.append(el('p','sub',f(video?t.sv:t.sa)));
-    var m=document.createElement(video?'video':'audio');m.controls=true;m.preload='metadata';m.setAttribute('playsinline','');
-    m.src='/api/recuerdo?c='+encodeURIComponent(c)+'&m=1';
-    w.append(m);fin(L);
-  }).catch(function(){w.querySelector('.sub').textContent=T.es.error});
+    if(!ms.length){w.append(el('div','eti',t.eti));w.append(el('p','vacio',t.vacio));fin(L);return}
+    if(ms.length===1){
+      var q1=ms[0].quien||d.quien;
+      w.append(el('div','eti',f(t.eti1,q1).toUpperCase()));
+      w.append(el('h1',null,f(d.nino?t.t:t.t0,q1)));
+      w.append(el('p','sub',t.s1));
+    }else{
+      w.append(el('div','eti',t.eti));
+      w.append(el('h1',null,f(d.nino?t.tv:t.tv0)));
+      w.append(el('p','sub',t.sv));
+    }
+    // El más reciente arriba
+    ms.slice().reverse().forEach(function(m){
+      var b=el('div','msg');
+      if(ms.length>1)b.append(el('b',null,f(t.de,m.quien||d.quien)));
+      var v=/^video\//.test(m.tipo), md=document.createElement(v?'video':'audio');
+      md.controls=true;md.preload='metadata';md.setAttribute('playsinline','');
+      md.src='/api/recuerdo?c='+encodeURIComponent(c)+'&n='+m.n;
+      b.append(md);
+      var fe=fecha(m.fecha);if(fe)b.append(el('small',null,fe));
+      w.append(b);
+    });
+    fin(L);
+  }).catch(function(){var s=w.querySelector('.sub');if(s)s.textContent=T.es.error});
 })();
 </script>
 </body></html>
