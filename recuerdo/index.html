@@ -36,6 +36,7 @@ video{background:#000}
   var w=document.getElementById('w');
   function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
   function fin(L){var f=el('p','foot');f.append(T[L].pie);f.append(document.createElement('br'));var a=el('a',null,'taleusstories.com');a.href='/';f.append(a);w.append(f)}
+  function nombres(n,L){n=String(n||'').trim();if(/ (y|i|and) /.test(n))return n;var k=n.lastIndexOf(', ');if(k<0)return n;return n.slice(0,k)+({es:' y ',ca:' i ',en:' and '}[L]||' y ')+n.slice(k+2)}
   function may(s){s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)}
   var c=new URLSearchParams(location.search).get('c')||'';
   fetch('/api/recuerdo?c='+encodeURIComponent(c)).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(x){
@@ -43,11 +44,13 @@ video{background:#000}
     if(!x.ok){w.append(el('p','vacio',T.es.error));fin('es');return}
     var d=x.j, L=T[d.idioma]?d.idioma:'es', t=T[L], ms=d.mensajes||[];
     document.documentElement.lang=L;
-    function f(s,q){q=q||'';return s.replace('{q}',q).replace('{Q}',may(q)).replace('{N}',d.nino||'').replace('{X}',ms.length)}
+    function f(s,q){q=q||'';return s.replace('{q}',q).replace('{Q}',may(q)).replace('{N}',nombres(d.nino,L)).replace('{X}',ms.length)}
     function fecha(iso){var x=new Date(iso);if(isNaN(x))return '';return t.fe.replace('{d}',x.getDate()).replace('{m}',t.meses[x.getMonth()]).replace('{a}',x.getFullYear())}
     var cv=el('div','cover');cv.style.backgroundImage='url(/img/portadas/'+(d.portada||'1')+'-mini.jpg)';
-    if(d.nino){var s=el('span');s.append(t.para);s.append(document.createElement('br'));s.append(d.nino);cv.append(s)}
+    if(d.nino){var s=el('span');s.append(t.para);s.append(document.createElement('br'));s.append(nombres(d.nino,L));cv.append(s)}
     w.append(cv);
+    // Que los nombres quepan siempre dentro del recuadro de la portada
+    (function(){var s=cv.querySelector('span');if(!s)return;function ajusta(){var z=26;s.style.fontSize=z+'px';while(s.scrollHeight>s.clientHeight+1&&z>12){z--;s.style.fontSize=z+'px'}}ajusta();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(ajusta)})();
     if(!ms.length){w.append(el('div','eti',t.eti));w.append(el('p','vacio',t.vacio));fin(L);return}
     if(ms.length===1){
       var q1=ms[0].quien||d.quien;
