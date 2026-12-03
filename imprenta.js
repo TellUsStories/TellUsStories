@@ -228,6 +228,9 @@
     var T = CIERRE[String(o.idioma || 'es').slice(0, 2).toLowerCase()] || CIERRE.es;
     var d = TUSPortadas.diseno(o.diseno), M = SANGRADO + 11, espejo = o.izquierda ? 'transform:scaleX(-1);' : '';
     var prota = String(o.prota || '').trim(), ninos = String(o.ninos || '').trim();
+    // 3/12 (libro de Carla): «Teo, Claudia, Lucas, Jorge» -> «Teo, Claudia, Lucas y Jorge» (i en catalan, and en ingles)
+    var idi = String(o.idioma || 'es').slice(0, 2).toLowerCase(), yy = idi === 'ca' ? ' i ' : idi === 'en' ? ' and ' : ' y ';
+    if (ninos.indexOf(',') >= 0 && !/ (y|i|and|e) /.test(ninos)) { var kk = ninos.lastIndexOf(','); ninos = ninos.slice(0, kk).trim() + yy + ninos.slice(kk + 1).trim(); }
     // El libro es para la protagonista y para los ni\u00f1os: los dos nombres con la misma letra, tama\u00f1o y color
     var para = prota ? [prota, ninos] : [ninos, ''];
     // Con QR, el texto sube un poco para dejarle sitio encima del logo
