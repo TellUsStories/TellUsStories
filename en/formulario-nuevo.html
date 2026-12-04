@@ -290,7 +290,7 @@
 <header style="position:relative">
   <div class="idioma idioma-flot" role="group" aria-label="Language"><a href="/formulario-nuevo" lang="es" hreflang="es" data-idioma="es" title="Castellano">ES</a><span aria-hidden="true">|</span><a href="/ca/formulario-nuevo" lang="ca" hreflang="ca" data-idioma="ca" title="Català">CA</a><span aria-hidden="true">|</span><a href="/en/formulario-nuevo" lang="en" hreflang="en" data-idioma="en" aria-current="true" title="English">EN</a></div>
   <a class="brand" href="/en/">Tale Us Stories</a>
-  <div class="step-lbl" id="stepLbl">Step 1 of 7</div>
+  <div class="step-lbl" id="stepLbl"></div>
 </header>
 <div class="wrap">
 
@@ -360,12 +360,12 @@
 
 <div class="screen" id="s1" data-parte="a">
   <div class="sh parteA">
-    <div class="sh-chapter">01 · The characters</div>
+    <div class="sh-chapter">The characters</div>
     <h2 class="sh-title" data-yo="Who’s who<br>in your story?">Who’s who<br>in <span class="G-poss"></span> story?</h2>
     <p class="sh-sub">The children in the book and a little about <span class="G-name"></span>.</p>
   </div>
   <div class="sh parteB">
-    <div class="sh-chapter">01 · The characters</div>
+    <div class="sh-chapter">The characters</div>
     <h2 class="sh-title">What do they look like?<br>That’s how we’ll draw them.</h2>
     <p class="sh-sub">So they look the same on every page, as children and as grown-ups.</p>
   </div>
@@ -446,7 +446,7 @@
 
 <div class="screen" id="s2">
   <div class="sh">
-    <div class="sh-chapter">02 · As a baby and a child</div>
+    <div class="sh-chapter">As a baby and a child</div>
     <h2 class="sh-title" data-yo="When you were<br><span class=&quot;G-unna&quot;></span> <span class=&quot;G-ninoa&quot;></span>.">When <span class="G-name"></span><br>was <span class="G-unna"></span> <span class="G-ninoa"></span>.</h2>
     <p class="sh-sub">Record a voice note and tell us everything that comes to mind, without rushing, as if you were telling a friend. When you continue, we’ll show you what we’ve understood and let you know if anything important is missing.</p>
   </div>
@@ -468,7 +468,7 @@
 
 <div class="screen" id="s3">
   <div class="sh">
-    <div class="sh-chapter">03 · Youth</div>
+    <div class="sh-chapter">Youth</div>
     <h2 class="sh-title" data-yo="When you started<br>to spread your wings.">When <span class="G-name"></span> started<br>to spread <span class="G-su"></span> wings.</h2>
     <p class="sh-sub">The teenage years, studies, dreams and first adventures.</p>
   </div>
@@ -490,7 +490,7 @@
 
 <div class="screen" id="s4">
   <div class="sh">
-    <div class="sh-chapter">04 · Love and family</div>
+    <div class="sh-chapter">Love and family</div>
     <h2 class="sh-title" data-yo="When your family<br>grew.">When <span class="G-name"></span> watched<br>the family grow.</h2>
     <p class="sh-sub" data-yo="Love and the arrival of the children: one more chapter in your story.">Love and the arrival of the children: one more chapter in <span class="G-su"></span> story.</p>
   </div>
@@ -512,7 +512,7 @@
 
 <div class="screen" id="s5">
   <div class="sh">
-    <div class="sh-chapter">05 · With the children today</div>
+    <div class="sh-chapter">With the children today</div>
     <h2 class="sh-title"><span class="G-name"></span> with <span id="childNamesH">the children</span>.</h2>
     <p class="sh-sub">Their relationship today. This is the heart of the book.</p>
   </div>
@@ -534,7 +534,7 @@
 
 <div class="screen" id="s6">
   <div class="sh">
-    <div class="sh-chapter">06 · The end of the book</div>
+    <div class="sh-chapter">The end of the book</div>
     <h2 class="sh-title" data-yo="What you’d like<br>them to know.">What <span class="G-el"></span> would like<br>them to know.</h2>
     <p class="sh-sub">The ending of the book, the dedication and where we send it.</p>
   </div>
@@ -650,7 +650,7 @@
 
 <div class="screen" id="s7">
   <div class="sh">
-    <div class="sh-chapter">07 · Review</div>
+    <div class="sh-chapter">Review</div>
     <h2 class="sh-title">Almost there:<br>the final details.</h2>
     <p class="sh-sub">Choose the cover and the format, and check that everything is right. You can go back if you want to change anything.</p>
   </div>
@@ -1096,7 +1096,7 @@ function go(n) {
   if (nextEl) nextEl.classList.add('active');
   if (n === 1) { document.getElementById('s1').dataset.parte = (typeof prevN !== 'undefined' && prevN > 1) ? 'b' : 'a'; aspPinta(); }
   var stepLbl = document.getElementById('stepLbl');
-  if (stepLbl) stepLbl.textContent = n < TOTAL ? ('Step ' + (n + 1) + ' of ' + TOTAL) : (n === TOTAL ? 'Review' : 'Done!');
+  if (stepLbl) stepLbl.textContent = n > TOTAL ? 'Done!' : '';
   var prog = document.getElementById('prog');
   if (prog) prog.style.width = Math.min((n / TOTAL) * 100, 100) + '%';
   updateAll();
