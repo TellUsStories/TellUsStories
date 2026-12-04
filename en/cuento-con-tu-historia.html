@@ -66,6 +66,9 @@
 <script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-idioma]');if(a){try{localStorage.setItem('tus_idioma',a.getAttribute('data-idioma'))}catch(x){}}});</script>
 <style>/* 16/11: en el móvil las dos cajas de precio no cabían y la de tapa dura se cortaba */.precio>div{min-width:0}.precio .cifras{flex-wrap:wrap}.precio .cifra{flex:1 1 120px;min-width:0}@media (max-width:420px){.precio .cifra{padding:14px 10px}.precio .cifra b{font-size:30px}}</style></head>
 <body>
+<style>/* 4/12: barra de avisos (Papá Noel y Reyes) */.aviso-navidad{display:block;background:var(--tinta);color:var(--papel);text-align:center;font-size:14px;line-height:1.4;padding:9px 16px;text-decoration:none}.aviso-navidad b{font-weight:700}.aviso-navidad span{text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.aviso-navidad:hover span{text-decoration-thickness:2px}.aviso-navidad .av-l{display:block}</style>
+<a class="aviso-navidad" id="aviso-navidad" href="/en/regalo-navidad-original"><div class="av-l" id="av-noel"><b>To have it for Christmas (Santa): order by 7 December.</b></div><div class="av-l" id="av-reyes"><b>To have it for Three Kings' Day (6 January): order by 18 December.</b> <span>See dates</span></div></a>
+<script>(function(){var h=new Date(),y=h.getFullYear(),n=new Date(y,11,7,23,59),r=new Date(y,11,18,23,59),a=document.getElementById("aviso-navidad");if(!a)return;var m=h.getMonth(),o=document.getElementById("av-noel"),e=document.getElementById("av-reyes");if(m===0&&h.getDate()>6||m>0&&m<10){a.style.display="none";return}if(h>n&&h<=r){o.style.display="none"}else if(h>r||m===0){o.style.display="none";a.href="/en/vale-regalo";e.querySelector("b").textContent="Too late for the book? Give the gift voucher this Christmas.";e.querySelector("span").textContent="See the voucher"}})();</script>
 
 <nav><div class="wrap">
   <a class="logo" href="/en/">Tale Us<br>Stories<span></span></a>
