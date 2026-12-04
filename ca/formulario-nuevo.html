@@ -290,7 +290,7 @@
 <header style="position:relative">
   <div class="idioma idioma-flot" role="group" aria-label="Idioma"><a href="/formulario-nuevo" lang="es" hreflang="es" data-idioma="es" title="Castellano">ES</a><span aria-hidden="true">|</span><a href="/ca/formulario-nuevo" lang="ca" hreflang="ca" data-idioma="ca" aria-current="true" title="Català">CA</a><span aria-hidden="true">|</span><a href="/en/formulario-nuevo" lang="en" hreflang="en" data-idioma="en" title="English">EN</a></div>
   <a class="brand" href="/ca/">Tale Us Stories</a>
-  <div class="step-lbl" id="stepLbl">Pas 1 de 7</div>
+  <div class="step-lbl" id="stepLbl"></div>
 </header>
 <div class="wrap">
 
@@ -360,12 +360,12 @@
 
 <div class="screen" id="s1" data-parte="a">
   <div class="sh parteA">
-    <div class="sh-chapter">01 · Els personatges</div>
+    <div class="sh-chapter">Els personatges</div>
     <h2 class="sh-title" data-yo="Qui és qui<br>en la teva història?">Qui és qui<br>en la història <span class="G-dename"></span>?</h2>
     <p class="sh-sub">Els nens del llibre i una mica sobre <span class="G-laname"></span>.</p>
   </div>
   <div class="sh parteB">
-    <div class="sh-chapter">01 · Els personatges</div>
+    <div class="sh-chapter">Els personatges</div>
     <h2 class="sh-title">Com són?<br>Així els dibuixarem.</h2>
     <p class="sh-sub">Perquè s'assemblin a totes les pàgines, de petits i de grans.</p>
   </div>
@@ -446,7 +446,7 @@
 
 <div class="screen" id="s2">
   <div class="sh">
-    <div class="sh-chapter">02 · De nadó i de <span class="G-petit"></span></div>
+    <div class="sh-chapter">De nadó i de <span class="G-petit"></span></div>
     <h2 class="sh-title" data-yo="Quan eres<br><span class=&quot;G-unna&quot;></span> <span class=&quot;G-ninoa&quot;></span>.">Quan <span class="G-laname"></span><br>era <span class="G-unna"></span> <span class="G-ninoa"></span>.</h2>
     <p class="sh-sub">Grava una nota de veu i explica'ns tot el que se t'acudeixi, sense pressa, com si ho expliquessis a una amiga. En continuar, et mostrem el que hem entès i t'avisem si hi falta alguna cosa important.</p>
   </div>
@@ -468,7 +468,7 @@
 
 <div class="screen" id="s3">
   <div class="sh">
-    <div class="sh-chapter">03 · La joventut</div>
+    <div class="sh-chapter">La joventut</div>
     <h2 class="sh-title" data-yo="Quan vas començar<br>a volar <span class=&quot;G-sol&quot;></span>.">Quan <span class="G-laname"></span> va començar<br>a volar <span class="G-sol"></span>.</h2>
     <p class="sh-sub">L'adolescència, els estudis, els somnis i les primeres aventures.</p>
   </div>
@@ -490,7 +490,7 @@
 
 <div class="screen" id="s4">
   <div class="sh">
-    <div class="sh-chapter">04 · Amor i família</div>
+    <div class="sh-chapter">Amor i família</div>
     <h2 class="sh-title" data-yo="Quan la teva família<br>va créixer.">Quan <span class="G-laname"></span> va veure<br>créixer la família.</h2>
     <p class="sh-sub" data-yo="L'amor i l'arribada dels nens: una etapa més de la teva història.">L'amor i l'arribada dels nens: una etapa més de la seva història.</p>
   </div>
@@ -512,7 +512,7 @@
 
 <div class="screen" id="s5">
   <div class="sh">
-    <div class="sh-chapter">05 · Amb els nens avui</div>
+    <div class="sh-chapter">Amb els nens avui</div>
     <h2 class="sh-title"><span class="G-name"></span> amb <span id="childNamesH">els nens</span>.</h2>
     <p class="sh-sub">La relació que tenen avui. Aquest és el cor del llibre.</p>
   </div>
@@ -534,7 +534,7 @@
 
 <div class="screen" id="s6">
   <div class="sh">
-    <div class="sh-chapter">06 · El final del llibre</div>
+    <div class="sh-chapter">El final del llibre</div>
     <h2 class="sh-title" data-yo="El que t'agradaria<br>que sabessin.">El que voldria<br>que sabessin.</h2>
     <p class="sh-sub">El tancament del llibre, la dedicatòria i on l'enviem.</p>
   </div>
@@ -650,7 +650,7 @@
 
 <div class="screen" id="s7">
   <div class="sh">
-    <div class="sh-chapter">07 · Revisió</div>
+    <div class="sh-chapter">Revisió</div>
     <h2 class="sh-title">Gairebé a punt:<br>els últims detalls.</h2>
     <p class="sh-sub">Tria la portada i la tapa, i revisa que tot estigui bé. Pots tornar enrere si vols canviar alguna cosa.</p>
   </div>
@@ -1110,7 +1110,7 @@ function go(n) {
   if (nextEl) nextEl.classList.add('active');
   if (n === 1) { document.getElementById('s1').dataset.parte = (typeof prevN !== 'undefined' && prevN > 1) ? 'b' : 'a'; aspPinta(); }
   var stepLbl = document.getElementById('stepLbl');
-  if (stepLbl) stepLbl.textContent = n < TOTAL ? ('Pas ' + (n + 1) + ' de ' + TOTAL) : (n === TOTAL ? 'Revisió' : 'Fet!');
+  if (stepLbl) stepLbl.textContent = n > TOTAL ? 'Fet!' : '';
   var prog = document.getElementById('prog');
   if (prog) prog.style.width = Math.min((n / TOTAL) * 100, 100) + '%';
   updateAll();
