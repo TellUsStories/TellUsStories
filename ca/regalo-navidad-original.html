@@ -69,6 +69,8 @@
 <script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-idioma]');if(a){try{localStorage.setItem('tus_idioma',a.getAttribute('data-idioma'))}catch(x){}}});</script>
 <style>/* 16/11: en el móvil las dos cajas de precio no cabían y la de tapa dura se cortaba */.precio>div{min-width:0}.precio .cifras{flex-wrap:wrap}.precio .cifra{flex:1 1 120px;min-width:0}@media (max-width:420px){.precio .cifra{padding:14px 10px}.precio .cifra b{font-size:30px}}</style>
 <style>/* 25/11: avís de dates (compte enrere Nadal / Reis) */.cuenta{display:block;width:fit-content;max-width:100%;margin-top:18px;padding:10px 18px;border-radius:18px;background:var(--papel-2);font-family:var(--display);font-weight:700;font-size:15px;line-height:1.4}.cuenta b{color:var(--acento)}</style><style>/* 1/12: botón del vale regalo */.boton-vale{background:transparent;border:2px solid var(--tinta);box-shadow:none;padding:14px 26px}.boton-vale:hover{background:var(--tinta);color:#FBF8F3;box-shadow:none}.hero .boton-vale{margin-left:10px}@media (max-width:520px){.hero .boton-vale{margin-left:0}}</style>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500&family=Amatic+SC:wght@700&family=Cormorant+Garamond:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>/* 4/12: «Qué es», «El libro por dentro» y foto de familias */.fotos-bn{padding-block:0 64px}.fotos-bn-fila{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.fotos-bn img{display:block;width:100%;height:auto;aspect-ratio:3 / 4;object-fit:cover;border-radius:14px}@media (max-width:900px){.fotos-bn{padding-bottom:48px}}@media (max-width:600px){.fotos-bn-fila{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;margin-inline:-20px;padding-inline:20px;scroll-padding-inline:20px;scrollbar-width:none}.fotos-bn-fila::-webkit-scrollbar{display:none}.fotos-bn img{flex:0 0 70%;width:70%;scroll-snap-align:start;border-radius:12px}}.indice-libro{list-style:none;margin-top:24px;max-width:46em;border-top:1px solid rgba(74,44,31,.15)}.indice-libro li{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid rgba(74,44,31,.15)}.indice-libro .num{font-family:var(--display);font-weight:800;font-size:42px;color:var(--acento);line-height:.9}.indice-libro b{font-family:var(--display);font-weight:700;font-size:19px;display:block}.indice-libro span{font-size:15px;color:var(--suave)}.indice-libro .pags{font-family:var(--display);font-size:13px;white-space:nowrap}.muestra{margin-top:34px}.muestra-pags{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;max-width:980px}.mp{position:relative;aspect-ratio:2 / 3;border-radius:6px;overflow:hidden;background:var(--papel);box-shadow:0 22px 40px -22px rgba(40,25,10,.55)}.mp.portada svg{display:block;width:100%;height:100%}.muestra figcaption{font-size:14px;color:var(--suave);font-style:italic;text-align:center;margin-top:14px;max-width:980px}.pag-libro{position:absolute;inset:0;container-type:inline-size;background:#F9F3E8 center / cover no-repeat;overflow:hidden}.pag-libro .hoja{position:absolute;inset:5.5cqw;overflow:hidden;display:flex;flex-direction:column;background:#F9F3E8;box-shadow:0 .4cqw 1.2cqw rgba(40,25,10,.25)}.pag-libro .hoja::after{content:"";position:absolute;inset:1.3cqw;border:.3cqw solid var(--tinta-pag,#C4622D);outline:.12cqw solid var(--tinta-pag,#C4622D);outline-offset:-.75cqw;pointer-events:none}.pag-libro .panel{padding:6cqw 7cqw 1cqw;display:flex;flex-direction:column;align-items:center;text-align:center;flex:none}.pag-libro .ilu{position:relative;flex:1;min-height:0;background-repeat:no-repeat;background-size:cover;background-position:center bottom;-webkit-mask-image:linear-gradient(transparent,#000 4%);mask-image:linear-gradient(transparent,#000 4%)}.pag-libro .estrella{color:#E3A93C;font-size:3.4cqw;line-height:1;margin:-.6cqw 0 1.6cqw}.pag-libro h4{font-family:"Dancing Script",cursive;font-weight:500;font-size:7.6cqw;line-height:1.1;color:var(--tinta-pag,#C4622D);margin-bottom:1.6cqw}.pag-libro p{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:3.5cqw;line-height:1.5;color:var(--tinta-pag,#3D2B1F)}.pag-libro .hl{color:inherit}@media (max-width:700px){.indice-libro li{grid-template-columns:40px 1fr;gap:10px}.indice-libro .num{font-size:34px}.indice-libro .pags{display:none}.muestra-pags{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:12px;margin-inline:-20px;padding-inline:20px;scroll-padding-inline:20px}.mp{flex:0 0 78%;scroll-snap-align:start}}</style>
 </head>
 <body>
 
@@ -95,6 +97,47 @@
     </div>
   </figure>
 </header>
+
+<section class="wrap fotos-bn" aria-label="El conte personalitzat com a regal de Nadal">
+  <div class="fotos-bn-fila">
+    <img src="/img/navidad-bn-1.jpg" width="720" height="960" loading="lazy" alt="Unes mans petites desembolicant un conte personalitzat, &quot;El universo de Antonio&quot;, entre paper de regal amb estrelles">
+    <img src="/img/navidad-bn-2.jpg" width="720" height="960" loading="lazy" alt="Una nena al costat de la finestra llegint el seu conte personalitzat, obert per les pàgines &quot;El banco de la plaza&quot; i &quot;Lo que te dejamos&quot;">
+    <img src="/img/navidad-bn-3.jpg" width="720" height="960" loading="lazy" alt="El conte personalitzat &quot;El universo de Antonio&quot; sota l'arbre de Nadal, entre altres regals">
+  </div>
+</section>
+
+<section class="wrap que-es" style="padding-top:0">
+  <span class="eyebrow">Què és</span>
+  <h2>Un llibre imprès <em>amb la seva història de veritat.</em></h2>
+  <div class="texto-largo">
+    <p>És un <strong>llibre personalitzat imprès</strong>, il·lustrat amb estil aquarel·la, amb la història real de la mare, el pare o els avis. Està pensat perquè petits i grans el llegeixin junts.</p>
+  </div>
+  <div class="pasos">
+    <div><h3>1. Ens ho expliques</h3><p>Per escrit o amb notes de veu.</p></div>
+    <div><h3>2. L'escrivim i l'il·lustrem</h3><p>Amb els seus trets.</p></div>
+    <div><h3>3. Arriba imprès a casa</h3><p>A punt per obrir-lo i llegir-lo en família.</p></div>
+  </div>
+</section>
+
+<section class="wrap por-dentro" style="padding-top:0">
+  <span class="eyebrow">El llibre per dins</span>
+  <h2>Cinc capítols, <em>una vida.</em></h2>
+  <ol class="indice-libro">
+    <li><span class="num">1</span><div><b>Infància</b><span>Com era de petit o de petita, les seves entremaliadures i els seus llocs.</span></div><span class="pags">pàg. 3</span></li>
+    <li><span class="num">2</span><div><b>Joventut</b><span>Els seus somnis, les seves aventures i les decisions valentes.</span></div><span class="pags">pàg. 8</span></li>
+    <li><span class="num">3</span><div><b>Amor i família</b><span>Com va començar tot i l'arribada de cada nen.</span></div><span class="pags">pàg. 13</span></li>
+    <li><span class="num">4</span><div><b>Amb els nens avui</b><span>Els plans, els rituals i els records que comparteixen.</span></div><span class="pags">pàg. 18</span></li>
+    <li><span class="num">5</span><div><b>El llegat</b><span>El que vol que sàpiguen quan siguin grans.</span></div><span class="pags">pàg. 23</span></li>
+  </ol>
+  <figure class="muestra">
+    <div class="muestra-pags" tabindex="0" aria-label="Llibre d'exemple: portada i pàgines 1 i 2">
+      <div class="mp portada"><svg preserveAspectRatio="xMidYMid slice" class="tus-portada" viewBox="0 0 832 1176" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Portada Cuadros: L’univers de la Carla"><image href="/img/portadas/8-fondo.jpg" width="832" height="1176" preserveAspectRatio="none"/><defs><filter id="tus-p8s" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="5"/></filter><filter id="tus-p8t"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .3  0 0 0 .07 0"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs><rect x="168.8" y="393.95000000000005" width="498.4" height="331.09999999999997" fill="#3a2a1a" opacity=".22" filter="url(#tus-p8s)"/><rect x="166.8" y="389.95000000000005" width="498.4" height="331.09999999999997" fill="#F6E5D0"/><rect x="166.8" y="389.95000000000005" width="498.4" height="331.09999999999997" fill="#fff" filter="url(#tus-p8t)"/><rect x="175.8" y="398.95000000000005" width="480.4" height="313.09999999999997" fill="none" stroke="#72181D" stroke-width="1.6"/><rect x="181.8" y="404.95000000000005" width="468.4" height="301.09999999999997" fill="none" stroke="#72181D" stroke-width="1"/><text x="416" y="512" text-anchor="middle" textLength="349" lengthAdjust="spacingAndGlyphs" font-family="'Dancing Script', cursive" font-weight="400" font-size="66" fill="#72181D">L’univers de la</text><text x="416" y="653" text-anchor="middle" font-family="'Amatic SC', cursive" font-weight="700" font-size="126" letter-spacing="2" fill="#781B20">CARLA</text></svg></div>
+      <div class="mp"><div class="pag-libro" role="img" aria-label="Pàgina 1: la Carla llegeix un conte al Lucas i la Martina" style="--tinta-pag:#72181D;background-image:url('/img/portadas/8.jpg')"><div class="hoja"><div class="panel"><h4>Per al Lucas i la Martina</h4><div class="estrella">★</div><p>Lucas i Martina, aquesta és <span class="hl">la història de la vostra mare</span>. Una història plena d'aventures, de somriures enormes i de paraules màgiques com <span class="hl">«som-hi!»</span>. Una història que comença a Barcelona i us porta fins aquí, <span class="hl">fins a aquest moment</span>, en què esteu junts. Perquè aquesta història també és <span class="hl">la vostra història</span>.</p></div><div class="ilu" style="background-image:url('/img/libro-ilu-1.jpg?v=2')"></div></div></div></div>
+      <div class="mp"><div class="pag-libro" role="img" aria-label="Pàgina 2: la Carla de nadó, de nena, de jove i avui" style="--tinta-pag:#72181D;background-image:url('/img/portadas/8.jpg')"><div class="hoja"><div class="panel"><h4>Abans de ser mare</h4><div class="estrella">★</div><p>Abans de ser la vostra mare, <span class="hl">la Carla</span> va ser <span class="hl">moltes coses</span>. Va ser una nena que no parava de riure. Va ser una noia que va creuar l'oceà. Va ser <span class="hl">sempre ella mateixa</span>: valenta, curiosa i <span class="hl">sempre somrient</span>.</p></div><div class="ilu" style="background-image:url('/img/libro-ilu-2.jpg?v=2')"></div></div></div></div>
+    </div>
+    <figcaption>Un llibre de veritat, fet amb la foto i els records de la Carla.</figcaption>
+  </figure>
+</section>
 
 <section class="wrap" style="padding-top:0">
   <span class="eyebrow">Nadals d'abans</span>
