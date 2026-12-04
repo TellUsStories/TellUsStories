@@ -8,7 +8,7 @@ const MOVIL320 = `<style>@media (max-width:400px){nav .wrap:has(.nav-der .idioma
 
 // Medición (banner de cookies + píxel de Meta solo si aceptan + eventos del formulario y del pago). Ver /medicion.js
 // No se carga en las páginas privadas (editor, personajes, pedidos…).
-const MEDICION = `<script src="/medicion.js?v=20261115e" defer></script>`;
+const MEDICION = `<script src="/medicion.js?v=20261204a" defer></script>`;
 // Las páginas en catalán viven en /ca/ y también llevan medición; si alguna vez hubiera una privada en /ca/, tampoco
 const PRIVADAS = /^\/((ca|en)\/)?(editor|personajes|pedidos|muestra-imprenta|prueba-paginas|mis-personajes|aportar)/;
 
