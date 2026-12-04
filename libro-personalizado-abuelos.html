@@ -63,7 +63,6 @@
 <style>.idioma{display:inline-flex;align-items:center;gap:5px;font:600 12px/1 system-ui,-apple-system,sans-serif;letter-spacing:1px;color:#8C6A55;white-space:nowrap}.idioma a{color:#8C6A55;text-decoration:none;padding:6px 2px;opacity:.75}.idioma a:hover{opacity:1;text-decoration:underline}.idioma a[aria-current]{color:#4A2C1F;opacity:1;font-weight:800}.idioma span{opacity:.5}.nav-der{display:flex;align-items:center;gap:14px;flex-shrink:0}.idioma-flot{position:absolute;top:12px;right:16px;z-index:40}@media (max-width:600px){.nav-der{gap:10px}}@media (max-width:400px){.nav-der{gap:8px}.nav-der .pill{padding:9px 12px;font-size:13px;white-space:nowrap}}@media (max-width:900px){nav .wrap{position:relative}.menu li.menu-idioma{display:block!important;position:absolute;top:0;right:max(20px,env(safe-area-inset-right,0px))}.menu-idioma .idioma{font-size:11px}.menu-idioma .idioma a{padding:5px 2px}}</style>
 <script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-idioma]');if(a){try{localStorage.setItem('tus_idioma',a.getAttribute('data-idioma'))}catch(x){}}});</script>
 <style>/* 16/11: en el móvil las dos cajas de precio no cabían y la de tapa dura se cortaba */.precio>div{min-width:0}.precio .cifras{flex-wrap:wrap}.precio .cifra{flex:1 1 120px;min-width:0}@media (max-width:420px){.precio .cifra{padding:14px 10px}.precio .cifra b{font-size:30px}}</style><style>/* 4/12: eslogan junto al logo, igual que en la portada */.marca{display:flex;align-items:center}.slogan{margin-left:18px;padding-left:18px;border-left:1.5px solid #d8c9bb;font-family:var(--display);font-weight:500;font-size:13px;letter-spacing:.5px;color:var(--acento);white-space:nowrap}@media (max-width:1500px){.marca{flex-direction:column;align-items:flex-start}.slogan{margin:7px 0 0;padding:0;border:0;font-size:12px}}@media (max-width:600px){.slogan{font-size:11.5px}.marca{min-width:0}}</style>
-<style>/* 4/12: foto de familias con sus libros */.foto-libros{padding-block:0 64px}.foto-libros img{display:block;width:100%;height:auto;aspect-ratio:1774 / 887;object-fit:cover;object-position:100% 50%;border-radius:22px;box-shadow:0 22px 40px -24px rgba(40,25,10,.45)}@media (max-width:900px){.foto-libros{padding-bottom:48px}.foto-libros img{aspect-ratio:5 / 4;border-radius:16px}}@media (max-width:900px){.foto-libros.izq img{aspect-ratio:655 / 887;object-position:0 0}}</style>
 </head>
 <body>
 <style>/* 4/12: barra de avisos (Papá Noel y Reyes) */.aviso-navidad{display:block;background:var(--tinta);color:var(--papel);text-align:center;font-size:14px;line-height:1.4;padding:9px 16px;text-decoration:none}.aviso-navidad b{font-weight:700}.aviso-navidad span{text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.aviso-navidad:hover span{text-decoration-thickness:2px}.aviso-navidad .av-l{display:block}</style>
@@ -95,10 +94,6 @@
     </div>
   </figure>
 </header>
-
-<section class="wrap foto-libros izq" aria-label="Familias con sus libros de Tale Us Stories">
-  <img src="img/banner.jpg" width="1774" height="887" loading="lazy" alt="Las manos de un abuelo dando a un niño su cuento personalizado &quot;El universo de Mateo&quot;; al lado, una niña leyendo &quot;El universo de Sofía&quot; y un niño leyendo &quot;El universo de Carmen&quot; con un adulto">
-</section>
 
 <section class="wrap" style="padding-top:0">
   <span class="eyebrow">Lo que los nietos no saben</span>
