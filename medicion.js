@@ -1,12 +1,20 @@
 /* Medición de Tale Us Stories
-   - Banner de cookies: el píxel de Meta SOLO se carga si la persona pulsa «Aceptar».
-   - Guarda de dónde llega cada visita (utm_source / utm_medium / utm_campaign, web de origen o app) y lo añade a cada evento.
+   - Banner de cookies: el píxel de Meta y la etiqueta de Google Ads SOLO se cargan si la persona pulsa «Aceptar».
+   - Guarda de dónde llega cada visita (utm_source / utm_medium / utm_campaign / utm_term, web de origen o app) y lo añade a cada evento.
    - Eventos: PageView (cada página), PasoFormulario (cada paso), IniciarFormulario (paso 1 → 2),
      Lead + InitiateCheckout (envía el formulario y va a pagar, con el importe) y Purchase (página /gracias).
+   - Google Ads (4/12/2026, cuenta 922-760-0219): IniciarFormulario → «Formulario empezado», InitiateCheckout → «Formulario terminado»,
+     Purchase → «Compra» con importe e id del pedido.
    Se carga en todas las páginas desde functions/_middleware.js. */
 (function () {
   var PIXEL_ID = '2308899656318623';   // «Web Tale Us Stories» (porfolio Tale Us Stories)
-  var CLAVE = 'tus_cookies';           // 'si' | 'no'
+  var GADS = 'AW-18613487593';         // Google Ads «Tale Us Stories»
+  var GADS_CONV = {                    // evento propio → conversión de Google Ads
+    IniciarFormulario: 'VfShCNLPk8UdEOmPzatF',   // Formulario empezado (email paso 1)
+    InitiateCheckout: 'TEVNCNXPk8UdEOmPzatF',    // Formulario terminado (va a pagar)
+    Purchase: 'dxQzCM_Pk8UdEOmPzatF'             // Compra - pedido pagado (web)
+  };
+  var CLAVE = 'tus_cookies2';          // 'si' | 'no'  (desde 4/12/2026 incluye Google: se vuelve a preguntar una vez)
   var PRECIOS = { dura: 67.45, blanda: 49.45 };   // libro + envío 5,95 € (desde 12/11/2026)
 
   var CA = /^\/ca(\/|$)/.test(location.pathname);   // páginas en catalán
@@ -19,7 +27,8 @@
     ls('tus_utm', JSON.stringify({
       source: q.get('utm_source') || (q.get('fbclid') ? 'facebook/instagram' : q.get('gclid') ? 'google-ads' : ''),
       medium: q.get('utm_medium') || '', campaign: q.get('utm_campaign') || '',
-      content: q.get('utm_content') || '', fecha: new Date().toISOString().slice(0, 10)
+      content: q.get('utm_content') || '', term: q.get('utm_term') || '',
+      gclid: q.get('gclid') ? 'si' : '', fecha: new Date().toISOString().slice(0, 10)
     }));
   }
   function origen() {
@@ -27,29 +36,53 @@
     var u = {}; try { u = JSON.parse(ls('tus_utm') || '{}'); } catch (e) {}
     return {
       origen: u.source || o.utm || o.ua || o.ref || 'directo',
-      origen_medio: u.medium || '', origen_campana: u.campaign || '',
+      origen_medio: u.medium || '', origen_campana: u.campaign || '', origen_palabra: u.term || '',
       primera_pagina: o.pag || '', primera_visita: o.fecha || ''
     };
   }
   window.tusOrigen = origen;
 
-  /* ---------- 2. Píxel de Meta (solo con consentimiento) ---------- */
+  /* ---------- 2. Píxel de Meta y Google Ads (solo con consentimiento) ---------- */
   var cola = [];
+  var cargado = false;
+  function enviar(ev, d, propio) {
+    if (window.fbq) { propio ? fbq('trackCustom', ev, d) : fbq('track', ev, d); }
+    if (window.gtag && GADS_CONV[ev]) {
+      var g = { send_to: GADS + '/' + GADS_CONV[ev] };
+      if (ev === 'Purchase') { g.value = d.value; g.currency = 'EUR'; g.transaction_id = d.id_compra || ''; }
+      gtag('event', 'conversion', g);
+    }
+  }
   function track(ev, datos, propio) {
     var d = Object.assign({}, origen(), datos || {});
-    if (ls(CLAVE) === 'si' && window.fbq && PIXEL_ID.indexOf('PON_') !== 0) { propio ? fbq('trackCustom', ev, d) : fbq('track', ev, d); }
+    if (ls(CLAVE) === 'si' && cargado) enviar(ev, d, propio);
     else if (ls(CLAVE) !== 'no') cola.push([ev, d, propio]);   // si rechaza, no se guarda nada
   }
   window.tusTrack = track;
 
   function cargarPixel() {
-    if (window.fbq || PIXEL_ID.indexOf('PON_') === 0) return;
+    if (window.fbq) return;
     !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments) };
       if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0;
       t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s) }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
     fbq('init', PIXEL_ID);
     fbq('track', 'PageView', origen());
-    cola.splice(0).forEach(function (c) { c[2] ? fbq('trackCustom', c[0], c[1]) : fbq('track', c[0], c[1]); });
+  }
+  function cargarGoogle() {
+    if (window.gtag) return;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag('consent', 'default', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' });
+    var t = document.createElement('script'); t.async = true; t.src = 'https://www.googletagmanager.com/gtag/js?id=' + GADS;
+    document.head.appendChild(t);
+    gtag('js', new Date());
+    gtag('config', GADS);
+  }
+  function cargarTodo() {
+    cargarPixel();
+    cargarGoogle();
+    cargado = true;
+    cola.splice(0).forEach(function (c) { enviar(c[0], c[1], c[2]); });
   }
 
   /* ---------- 3. Banner de cookies ---------- */
@@ -61,17 +94,17 @@
       '#tus-ck .no{background:transparent;color:#9E3A26}#tus-ck .si{background:#9E3A26;color:#fff}';
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     var d = document.createElement('div'); d.id = 'tus-ck'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Cookies');
-    // Versión en catalán (/ca/): mismo aviso traducido
+    // Versión en catalán (/ca/) e inglés (/en/): mismo aviso traducido
     d.innerHTML = EN
-      ? '<p>We use Meta cookies (Instagram and Facebook) to see which ads work and to show ours to people who may be interested. They are only switched on if you accept. <a href="/en/legal#cookies">More information</a></p>' +
+      ? '<p>We use cookies from Meta (Instagram and Facebook) and Google to see which ads work and to show ours to people who may be interested. They are only switched on if you accept. <a href="/en/legal#cookies">More information</a></p>' +
         '<div class="b"><button class="no" type="button">Reject</button><button class="si" type="button">Accept</button></div>'
       : CA
-      ? '<p>Fem servir galetes de Meta (Instagram i Facebook) per saber quins anuncis funcionen i ensenyar els nostres a qui li puguin interessar. Només s\'activen si les acceptes. <a href="/ca/legal#cookies">Més informació</a></p>' +
+      ? '<p>Fem servir galetes de Meta (Instagram i Facebook) i de Google per saber quins anuncis funcionen i ensenyar els nostres a qui li puguin interessar. Només s\'activen si les acceptes. <a href="/ca/legal#cookies">Més informació</a></p>' +
         '<div class="b"><button class="no" type="button">Rebutja</button><button class="si" type="button">Accepta</button></div>'
-      : '<p>Usamos cookies de Meta (Instagram y Facebook) para saber qué anuncios funcionan y enseñar los nuestros a quien le puedan interesar. Solo se activan si aceptas. <a href="/legal.html#cookies">Más información</a></p>' +
+      : '<p>Usamos cookies de Meta (Instagram y Facebook) y de Google para saber qué anuncios funcionan y enseñar los nuestros a quien le puedan interesar. Solo se activan si aceptas. <a href="/legal.html#cookies">Más información</a></p>' +
       '<div class="b"><button class="no" type="button">Rechazar</button><button class="si" type="button">Aceptar</button></div>';
     document.body.appendChild(d);
-    d.querySelector('.si').onclick = function () { ls(CLAVE, 'si'); d.remove(); cargarPixel(); };
+    d.querySelector('.si').onclick = function () { ls(CLAVE, 'si'); d.remove(); cargarTodo(); };
     d.querySelector('.no').onclick = function () { ls(CLAVE, 'no'); cola.length = 0; d.remove(); };
   }
   window.tusCookies = function () { try { localStorage.removeItem(CLAVE); } catch (e) {} banner(); };
@@ -114,7 +147,7 @@
     var idc = q.get('session_id') || q.get('pedido') || p.pedido || String(p.fecha || '');
     if (!ls('tus_compra_' + idc)) {
       ls('tus_compra_' + idc, '1');
-      track('Purchase', { value: PRECIOS[fmt2] || 49.45, currency: 'EUR', content_name: 'Cuento tapa ' + fmt2, formato: fmt2, pedido: p.pedido || '' }, false);
+      track('Purchase', { value: PRECIOS[fmt2] || 49.45, currency: 'EUR', content_name: 'Cuento tapa ' + fmt2, formato: fmt2, pedido: p.pedido || '', id_compra: idc }, false);
     }
   }
   // Clic en «Crear mi cuento» / enlaces al formulario desde cualquier página
@@ -124,6 +157,6 @@
   }, true);
 
   /* ---------- 5. Arranque ---------- */
-  function go() { if (ls(CLAVE) === 'si') cargarPixel(); else banner(); }
+  function go() { if (ls(CLAVE) === 'si') cargarTodo(); else banner(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
