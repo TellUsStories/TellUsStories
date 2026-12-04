@@ -296,7 +296,7 @@
 <header style="position:relative">
   <div class="idioma idioma-flot" role="group" aria-label="Idioma"><a href="/formulario-nuevo" lang="es" hreflang="es" data-idioma="es" aria-current="true" title="Castellano">ES</a><span aria-hidden="true">|</span><a href="/ca/formulario-nuevo" lang="ca" hreflang="ca" data-idioma="ca" title="Català">CA</a><span aria-hidden="true">|</span><a href="/en/formulario-nuevo" lang="en" hreflang="en" data-idioma="en" title="English">EN</a></div>
   <a class="brand" href="/">Tale Us Stories</a>
-  <div class="step-lbl" id="stepLbl">Paso 1 de 7</div>
+  <div class="step-lbl" id="stepLbl"></div>
 </header>
 <div class="wrap">
 
@@ -365,12 +365,12 @@
 </div>
 <div class="screen" id="s1" data-parte="a">
   <div class="sh parteA">
-    <div class="sh-chapter">01 · Los personajes</div>
+    <div class="sh-chapter">Los personajes</div>
     <h2 class="sh-title" data-yo="¿Quién es quién<br>en tu historia?">¿Quién es quién<br>en la historia de <span class="G-name"></span>?</h2>
     <p class="sh-sub">Los niños del libro y un poco sobre <span class="G-name"></span>.</p>
   </div>
   <div class="sh parteB">
-    <div class="sh-chapter">01 · Los personajes</div>
+    <div class="sh-chapter">Los personajes</div>
     <h2 class="sh-title">¿Cómo son?<br>Así los dibujaremos.</h2>
     <p class="sh-sub">Para que se parezcan en todas las páginas, de pequeños y de mayores.</p>
   </div>
@@ -451,7 +451,7 @@
 
 <div class="screen" id="s2">
   <div class="sh">
-    <div class="sh-chapter">02 · De bebé y de pequeñ<span class="G-oa"></span></div>
+    <div class="sh-chapter">De bebé y de pequeñ<span class="G-oa"></span></div>
     <h2 class="sh-title" data-yo="Cuando eras<br><span class=&quot;G-unna&quot;></span> <span class=&quot;G-ninoa&quot;></span>.">Cuando <span class="G-name"></span><br>era <span class="G-unna"></span> <span class="G-ninoa"></span>.</h2>
     <p class="sh-sub">Graba una nota de voz y cuéntanos todo lo que se te ocurra, sin prisa, como si se lo contaras a una amiga. Al seguir, te enseñamos lo que hemos entendido y te avisamos si falta algo importante.</p>
   </div>
@@ -473,7 +473,7 @@
 
 <div class="screen" id="s3">
   <div class="sh">
-    <div class="sh-chapter">03 · La juventud</div>
+    <div class="sh-chapter">La juventud</div>
     <h2 class="sh-title" data-yo="Cuando empezaste<br>a volar sol<span class=&quot;G-oa&quot;></span>.">Cuando <span class="G-name"></span> empezó<br>a volar sol<span class="G-oa"></span>.</h2>
     <p class="sh-sub">La adolescencia, los estudios, los sueños y las primeras aventuras.</p>
   </div>
@@ -495,7 +495,7 @@
 
 <div class="screen" id="s4">
   <div class="sh">
-    <div class="sh-chapter">04 · Amor y familia</div>
+    <div class="sh-chapter">Amor y familia</div>
     <h2 class="sh-title" data-yo="Cuando tu familia<br>creció.">Cuando la familia<br>de <span class="G-name"></span> creció.</h2>
     <p class="sh-sub" data-yo="El amor y la llegada de los niños: una etapa más de tu historia.">El amor y la llegada de los niños: una etapa más de su historia.</p>
   </div>
@@ -517,7 +517,7 @@
 
 <div class="screen" id="s5">
   <div class="sh">
-    <div class="sh-chapter">05 · Con los niños hoy</div>
+    <div class="sh-chapter">Con los niños hoy</div>
     <h2 class="sh-title"><span class="G-name"></span> con <span id="childNamesH">los niños</span>.</h2>
     <p class="sh-sub">La relación que existe hoy. Esto es el corazón del libro.</p>
   </div>
@@ -539,7 +539,7 @@
 
 <div class="screen" id="s6">
   <div class="sh">
-    <div class="sh-chapter">06 · El final del libro</div>
+    <div class="sh-chapter">El final del libro</div>
     <h2 class="sh-title" data-yo="Lo que te gustaría<br>que supieran.">Lo que querría<br>que supieran.</h2>
     <p class="sh-sub">El cierre del libro, la dedicatoria y a dónde lo enviamos.</p>
   </div>
@@ -655,7 +655,7 @@
 
 <div class="screen" id="s7">
   <div class="sh">
-    <div class="sh-chapter">07 · Revisión</div>
+    <div class="sh-chapter">Revisión</div>
     <h2 class="sh-title">Casi listo:<br>los últimos detalles.</h2>
     <p class="sh-sub">Elige la portada y la tapa, y revisa que todo esté bien. Puedes volver atrás si quieres cambiar algo.</p>
   </div>
@@ -1083,7 +1083,7 @@ function go(n) {
   if (nextEl) nextEl.classList.add('active');
   if (n === 1) { document.getElementById('s1').dataset.parte = (typeof prevN !== 'undefined' && prevN > 1) ? 'b' : 'a'; aspPinta(); }
   var stepLbl = document.getElementById('stepLbl');
-  if (stepLbl) stepLbl.textContent = n < TOTAL ? ('Paso ' + (n + 1) + ' de ' + TOTAL) : (n === TOTAL ? 'Revisión' : '¡Listo!');
+  if (stepLbl) stepLbl.textContent = n > TOTAL ? '¡Listo!' : '';
   var prog = document.getElementById('prog');
   if (prog) prog.style.width = Math.min((n / TOTAL) * 100, 100) + '%';
   updateAll();
