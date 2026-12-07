@@ -113,6 +113,28 @@
       return true;
     } catch (e) { return false; }
   }
+  // Borde entre el texto y el dibujo (7/12, libro de Carlota): si el cielo del dibujo es de otro crema que el
+  // papel, se notaba una linea. Desde un poco antes de donde empieza el dibujo y a lo largo del 16 % de su alto, los
+  // cremas muy claros y poco saturados (cielo, papel) se llevan poco a poco al color de la hoja. El dibujo
+  // (personas, cometas, colores) no se toca. Se hace en cada montaje.
+  function suavizarCielo(img, t, P) {
+    try {
+      var W = img.naturalWidth, H = img.naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = H;
+      var x = c.getContext('2d'); x.drawImage(img, 0, 0);
+      var y0 = Math.max(0, Math.round((t - 0.04) * H)), ym = Math.round(t * H), y1 = Math.min(H, Math.round((t + 0.16) * H));
+      var dat = x.getImageData(0, y0, W, y1 - y0), px = dat.data;
+      for (var y = y0; y < y1; y++) {
+        var f = y <= ym ? 1 : 1 - (y - ym) / (y1 - ym); f = f * f * (3 - 2 * f);
+        for (var i = 0; i < W; i++) {
+          var k = ((y - y0) * W + i) * 4, r = px[k], g = px[k + 1], b = px[k + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = mx ? (mx - mn) / mx : 0;
+          var wc = Math.max(0, Math.min(1, (mn - 190) / 25)) * Math.max(0, Math.min(1, (0.2 - sat) / 0.1)), w = f * wc;
+          if (w <= 0) continue;
+          px[k] = r + (P[0] - r) * w; px[k + 1] = g + (P[1] - g) * w; px[k + 2] = b + (P[2] - b) * w;
+        }
+      }
+      x.putImageData(dat, 0, y0); img.src = c.toDataURL('image/png'); return true;
+    } catch (e) { return false; }
+  }
   function encajar(img) {
     if (img.dataset.pap == null && igualarPapel(img)) return;
     var hoja = img.parentNode, txt = hoja.querySelector('.tus-txt');
@@ -156,6 +178,8 @@
       if (b - t < 0.05) { t = 0; b = 1; }
       img.dataset.t = t; img.dataset.b = b;
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { encajar(img); });
+      // 7/12: el cielo del dibujo se iguala poco a poco con el papel (ver suavizarCielo)
+      if (img.dataset.cie == null && t > 0.02) { img.dataset.cie = '1'; if (suavizarCielo(img, t, img.dataset.pap === '2' ? PAPEL_OBJ : fondo)) return; }
     }
     var t2 = parseFloat(img.dataset.t) || 0, b2 = parseFloat(img.dataset.b) || 1, W = hoja.clientWidth, H = hoja.clientHeight;
     var ih = W * (img.naturalHeight || 4) / (img.naturalWidth || 3);
