@@ -1118,7 +1118,9 @@ function invitaPinta(n) {
   }
   var pantalla = document.getElementById('s' + n);
   // En la revisión no: quedaba entre la casilla de condiciones y «Ir a pagar» y despistaba en el móvil
-  if (n < 2 || n >= TOTAL || !pantalla) { if (caja.parentNode) caja.parentNode.removeChild(caja); return; }
+  // Solo en el primer paso de recuerdos (s2); en los siguientes, solo si ya han creado el enlace (para ver lo que llega). Cris 7/12: «no hace falta en cada página»
+  var yaInvito = !!document.getElementById('aportaId').value;
+  if (n < 2 || n >= TOTAL || !pantalla || (n > 2 && !yaInvito)) { if (caja.parentNode) caja.parentNode.removeChild(caja); return; }
   var nav = pantalla.querySelector('.nav');
   pantalla.insertBefore(caja, nav);
   invitaHtml();
