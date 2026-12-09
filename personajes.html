@@ -60,6 +60,10 @@
     <div class="texto" id="aspecto"></div>
     <h2>🤖 Lo que le pedimos a la IA de cada persona</h2>
     <div class="texto" id="fichaTexto"></div>
+    <h2>📌 Datos fijos del libro</h2>
+    <p class="sub">Se copian tal cual en las instrucciones de <b>cada dibujo</b>: edades en cada etapa, pelo, ojos, ropa y objetos con nombre (coche, moto…). Corrige lo que no esté bien y guarda antes de validar. Lo que pongas en «NO DIBUJAR» no saldrá.</p>
+    <textarea id="datosFijos" style="min-height:260px" placeholder="Se preparan solos al escribir el libro. Si está vacío, puedes escribirlos tú." oninput="this.dataset.editado='1'"></textarea>
+    <div class="botones"><button class="suave" id="btnDatos" onclick="guardarDatos()">💾 Guardar datos fijos</button></div>
    </div>
    <div class="der">
     <h2>🎨 Personajes dibujados</h2>
@@ -104,7 +108,7 @@ function pedir(datos) {
 }
 function pintar(d) {
   // Make devuelve {} (no texto) cuando un campo está vacío: se trata como texto vacío
-  ['ficha_propuesta', 'cambios_propuestos', 'correcciones', 'ficha_url', 'aspecto', 'ficha_texto', 'personajes', 'foto_prota', 'foto_ninos', 'foto_familia', 'ninos', 'cliente_estado', 'cliente_ronda', 'cliente_cambios', 'cliente_enviado', 'cliente_validar'].forEach(function (k) { if (typeof d[k] === 'number') d[k] = String(d[k]); else if (typeof d[k] !== 'string') d[k] = ''; });
+  ['ficha_propuesta', 'cambios_propuestos', 'correcciones', 'ficha_url', 'aspecto', 'ficha_texto', 'personajes', 'foto_prota', 'foto_ninos', 'foto_familia', 'ninos', 'cliente_estado', 'cliente_ronda', 'cliente_cambios', 'cliente_enviado', 'cliente_validar', 'datos_fijos'].forEach(function (k) { if (typeof d[k] === 'number') d[k] = String(d[k]); else if (typeof d[k] !== 'string') d[k] = ''; });
   // Revisión del cliente: en qué punto está
   var ce = d.cliente_estado, ronda = parseInt(d.cliente_ronda || '0', 10);
   var fecha = d.cliente_enviado ? new Date(d.cliente_enviado).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
@@ -138,6 +142,8 @@ function pintar(d) {
   $('fichaTexto').textContent = d.ficha_texto || '(sin descripción)';
   $('correcciones').textContent = d.correcciones || '';
   $('bloqueCorrecciones').className = d.correcciones && d.correcciones.trim() ? '' : 'oculto';
+  // Datos fijos: no se pisan si Cris los está editando sin guardar
+  if (!$('datosFijos').dataset.editado) $('datosFijos').value = d.datos_fijos || '';
   // Propuesta de ChatGPT pendiente: se ve al lado de la ficha actual y Cris decide si se la queda
   var hayPropuesta = !!(d.ficha_propuesta && d.ficha_propuesta.trim());
   $('bloquePropuesta').className = hayPropuesta ? '' : 'oculto';
@@ -214,6 +220,16 @@ function enviarCliente() {
     aviso('⚠️ No se ha podido enviar. ¿Tiene el pedido email y ficha? Vuelve a intentarlo en un momento.', 'error');
   }).catch(function () { aviso('⚠️ No se ha podido enviar (sin conexión).', 'error'); }).finally(function () { b.disabled = false; });
 }
+// Guardar los datos fijos (se repiten en cada dibujo del libro)
+function guardarDatos(silencio) {
+  var t = $('datosFijos'), b = $('btnDatos');
+  b.disabled = true; if (!silencio) aviso('Guardando los datos fijos…');
+  return pedir({ accion: 'datos', datos_fijos: t.value.trim() }).then(function (r) {
+    if (r && r.ok) { delete t.dataset.editado; if (!silencio) aviso('💾 Datos fijos guardados: se usarán en cada dibujo del libro.', 'ok'); return true; }
+    aviso('⚠️ No se han podido guardar los datos fijos. Vuelve a intentarlo en un momento.', 'error'); return false;
+  }).catch(function () { aviso('⚠️ No se han podido guardar los datos fijos (sin conexión).', 'error'); return false; })
+    .finally(function () { b.disabled = false; });
+}
 function validar() {
   // Confirmación en la propia página (algunos navegadores no muestran las ventanitas de confirm)
   var b = $('btnValidar');
@@ -227,7 +243,9 @@ function validar() {
   delete b.dataset.seguro; b.textContent = b.dataset.texto;
   $('btnCorregir').disabled = true; $('btnValidar').disabled = true;
   aviso('Validando…');
-  pedir({ accion: 'validar' }).then(function (r) {
+  // Si hay datos fijos cambiados sin guardar, se guardan antes de dibujar
+  var antes = $('datosFijos').dataset.editado ? guardarDatos(true) : Promise.resolve(true);
+  antes.then(function (ok) { if (!ok) throw 0; return pedir({ accion: 'validar' }); }).then(function (r) {
     if (r && r.ok) { $('bloqueValidar').className = 'oculto'; aviso(r.mejorando
       ? '✨ ¡Personajes validados! Este libro ya estaba dibujado: ChatGPT está mejorando sus ilustraciones una a una con esta ficha. Te he mandado un email con el enlace al editor: en unos 20-30 minutos estarán todas.'
       : '🎨 ¡Personajes validados! Se están dibujando las 26 páginas y ChatGPT las revisa una a una con esta ficha. Te he mandado un email con el enlace al editor: en unos 20-30 minutos estarán todas.', 'ok');
