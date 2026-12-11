@@ -7,7 +7,7 @@
   var P = window.TUSPortadas;
   var TXT = {
     es: { colorTapa: 'Color de la tapa', subir: 'Sube la foto para la portada', subirSub: 'Saldrá en blanco y negro, como en el ejemplo', homeSubir: 'Sube una foto y mírala en la portada', homeSubirSub: 'Si prefieres, puedes subirla luego en el formulario',
-      arrastra: 'Arrastra la foto para moverla y usa − / + (o pellizca) para ampliarla', acercar: 'Ampliar', cambiar: 'Cambiar foto', quitar: 'Quitar', lista: '✓ Foto lista: pasará sola al formulario',
+      arrastra: 'Arrastra la foto para moverla y usa − / + (o pellizca) para ampliarla', acercar: 'Ampliar', encuadra: 'Encuadra la foto', tactil: 'Arrastra la foto con el dedo para moverla y pellízcala (o usa − / +) para ampliarla.', raton: 'Para moverla, pincha en la foto y arrástrala. Para ampliarla, usa los botones − / + (o la rueda del ratón sobre la foto).', cambiar: 'Cambiar foto', quitar: 'Quitar', lista: '✓ Foto lista: pasará sola al formulario',
       aviso: 'Esta foto es pequeña y puede verse borrosa al imprimirse. Si tienes otra de más calidad, súbela; si no, puedes seguir con esta.',
       bloqueo: 'Esta foto es demasiado pequeña para imprimirla bien en la portada. Aléjala un poco o sube otra de más calidad.',
       bloqueoSinZoom: 'Esta foto es demasiado pequeña para imprimirla bien en la portada. Sube otra de más calidad.',
@@ -16,7 +16,7 @@
       notaDed: 'En esta portada, los nombres de los niños ya salen en grande detrás. No hace falta empezar la dedicatoria con «Para…» ni con sus nombres.',
       propone: 'Tu dedicatoria empieza por «{x}», y eso ya sale detrás. ¿Lo quitamos? Así quedaría: «{y}»', si: 'Sí, quitarlo', no: 'Dejarla así' },
     ca: { colorTapa: 'Color de la tapa', subir: 'Puja la foto per a la portada', subirSub: 'Sortirà en blanc i negre, com a l’exemple', homeSubir: 'Puja una foto i mira-la a la portada', homeSubirSub: 'Si ho prefereixes, la pots pujar després al formulari',
-      arrastra: 'Arrossega la foto per moure-la i fes servir − / + (o pessiga) per ampliar-la', acercar: 'Amplia', cambiar: 'Canvia la foto', quitar: 'Treu-la', lista: '✓ Foto a punt: passarà sola al formulari',
+      arrastra: 'Arrossega la foto per moure-la i fes servir − / + (o pessiga) per ampliar-la', acercar: 'Amplia', encuadra: 'Enquadra la foto', tactil: 'Arrossega la foto amb el dit per moure-la i pessiga-la (o fes servir − / +) per ampliar-la.', raton: 'Per moure-la, fes clic a la foto i arrossega-la. Per ampliar-la, fes servir els botons − / + (o la roda del ratolí sobre la foto).', cambiar: 'Canvia la foto', quitar: 'Treu-la', lista: '✓ Foto a punt: passarà sola al formulari',
       aviso: 'Aquesta foto és petita i pot quedar borrosa en imprimir-la. Si en tens una de més qualitat, puja-la; si no, pots continuar amb aquesta.',
       bloqueo: 'Aquesta foto és massa petita per imprimir-la bé a la portada. Allunya-la una mica o puja’n una de més qualitat.',
       bloqueoSinZoom: 'Aquesta foto és massa petita per imprimir-la bé a la portada. Puja’n una de més qualitat.',
@@ -25,7 +25,7 @@
       notaDed: 'En aquesta portada, els noms dels nens ja surten en gran al darrere. No cal començar la dedicatòria amb «Per a…» ni amb els seus noms.',
       propone: 'La teva dedicatòria comença per «{x}», i això ja surt al darrere. Ho traiem? Quedaria així: «{y}»', si: 'Sí, treu-ho', no: 'Deixa-la així' },
     en: { colorTapa: 'Cover colour', subir: 'Upload the photo for the cover', subirSub: 'It will be printed in black and white, like the example', homeSubir: 'Upload a photo and see it on the cover', homeSubirSub: 'If you prefer, you can upload it later in the form',
-      arrastra: 'Drag the photo to move it and use − / + (or pinch) to zoom in', acercar: 'Zoom', cambiar: 'Change photo', quitar: 'Remove', lista: '✓ Photo ready: it will go straight to the form',
+      arrastra: 'Drag the photo to move it and use − / + (or pinch) to zoom in', acercar: 'Zoom', encuadra: 'Frame your photo', tactil: 'Drag the photo with your finger to move it, and pinch it (or use − / +) to zoom in.', raton: 'To move it, click on the photo and drag it. To zoom in, use the − / + buttons (or your mouse wheel over the photo).', cambiar: 'Change photo', quitar: 'Remove', lista: '✓ Photo ready: it will go straight to the form',
       aviso: 'This photo is small and may look blurry when printed. If you have a better-quality one, upload it; if not, you can carry on with this one.',
       bloqueo: 'This photo is too small to print well on the cover. Zoom out a little or upload a better-quality one.',
       bloqueoSinZoom: 'This photo is too small to print well on the cover. Please upload a better-quality one.',
@@ -59,7 +59,8 @@
     '.tep-up b{display:block;font:700 14px var(--display,"Bricolage Grotesque",system-ui,sans-serif);color:#4A2C1F}' +
     '.tep-hint{font-size:12.5px;line-height:1.45;color:#6F5A4C;text-align:center;margin:0 0 10px}' +
     '.tep-hint button{all:unset;cursor:pointer;color:#4A2C1F;text-decoration:underline;font-weight:600;margin:0 4px}' +
-    '.tep-zoom{display:flex;align-items:center;gap:8px;justify-content:center;font:700 13px var(--display,system-ui,sans-serif);color:#4A2C1F;margin:0 auto 10px;max-width:320px}.tep-zoom input{flex:1;accent-color:#4A2C1F;height:28px}' +
+    '.tep-encuadre{background:#F4EFE7;border:1.5px solid #E3D6C8;border-radius:12px;padding:10px 12px;max-width:520px;margin:0 0 10px;font-size:13px;line-height:1.45;color:#4A2C1F}.tep-encuadre>b{display:block;font:700 14px var(--display,"Bricolage Grotesque",system-ui,sans-serif);margin:0 0 3px}' +
+    '.tep-zoom{display:flex;align-items:center;gap:8px;justify-content:center;font:700 13px var(--display,system-ui,sans-serif);color:#4A2C1F;margin:10px auto 0;max-width:320px}.tep-zoom input{flex:1;accent-color:#4A2C1F;height:28px}' +
     '.tep-zoom button{all:unset;box-sizing:border-box;width:34px;height:34px;flex:none;border-radius:50%;border:1.5px solid #4A2C1F;color:#4A2C1F;font:700 20px/31px var(--display,system-ui,sans-serif);text-align:center;cursor:pointer;background:#fff}.tep-zoom button:hover{background:#4A2C1F;color:#FBFAF7}.tep-zoom button:focus-visible{outline:3px solid #8C6A55;outline-offset:2px}' +
     '.tep-aviso{background:#FFF4DB;border:1px solid #F0D58C;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45;color:#5a4410;margin:0 0 12px;max-width:520px}' +
     '.tep-aviso.mal{background:#FCECEA;border-color:#E8A29A;color:#7a2318}' +
@@ -217,8 +218,10 @@
         if (!foto) {
           h += '<button type="button" class="tep-up" data-a="subir"><b>📷 ' + esc(modo === 'home' ? T.homeSubir : T.subir) + '</b>' + esc(modo === 'home' ? T.homeSubirSub : T.subirSub) + '</button>';
         } else {
-          h += '<p class="tep-hint">' + esc(modo === 'home' ? T.lista : T.arrastra) + ' · <button type="button" data-a="subir">' + esc(T.cambiar) + '</button><button type="button" data-a="quitar">' + esc(T.quitar) + '</button></p>' +
-            '<div class="tep-zoom"><span>' + esc(T.acercar) + '</span><button type="button" data-a="menos" aria-label="' + esc(T.acercar) + ' −">−</button><input type="range" min="1" max="4" step="0.01" value="' + (foto.z || 1) + '" aria-label="' + esc(T.acercar) + '"><button type="button" data-a="mas" aria-label="' + esc(T.acercar) + ' +">+</button></div>';
+          var tactil = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+          h += '<div class="tep-encuadre"><b>✥ ' + esc(T.encuadra) + '</b>' + esc(tactil ? T.tactil : T.raton) +
+            '<div class="tep-zoom"><span>' + esc(T.acercar) + '</span><button type="button" data-a="menos" aria-label="' + esc(T.acercar) + ' −">−</button><input type="range" min="1" max="4" step="0.01" value="' + (foto.z || 1) + '" aria-label="' + esc(T.acercar) + '"><button type="button" data-a="mas" aria-label="' + esc(T.acercar) + ' +">+</button></div></div>';
+          h += '<p class="tep-hint">' + (modo === 'home' ? esc(T.lista) + ' · ' : '') + '<button type="button" data-a="subir">' + esc(T.cambiar) + '</button><button type="button" data-a="quitar">' + esc(T.quitar) + '</button></p>';
           h += '<div class="tep-calidad"></div>';
         }
         h += '<div class="tep-nota-foto"></div>';
