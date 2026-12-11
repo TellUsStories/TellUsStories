@@ -59,7 +59,7 @@
     '.tep-up b{display:block;font:700 14px var(--display,"Bricolage Grotesque",system-ui,sans-serif);color:#4A2C1F}' +
     '.tep-hint{font-size:12.5px;line-height:1.45;color:#6F5A4C;text-align:center;margin:0 0 10px}' +
     '.tep-hint button{all:unset;cursor:pointer;color:#4A2C1F;text-decoration:underline;font-weight:600;margin:0 4px}' +
-    '.tep-encuadre{background:#F4EFE7;border:1.5px solid #E3D6C8;border-radius:12px;padding:10px 12px;max-width:520px;margin:0 0 10px;font-size:13px;line-height:1.45;color:#4A2C1F}.tep-encuadre>b{display:block;font:700 14px var(--display,"Bricolage Grotesque",system-ui,sans-serif);margin:0 0 3px}' +
+    '.tep-encuadre{background:#F4EFE7;border:1.5px solid #E3D6C8;border-radius:12px;padding:10px 12px;max-width:520px;margin:0 0 10px;font-size:13px;line-height:1.45;color:#4A2C1F}.tep-encuadre>b{display:block;font:700 14px var(--display,"Bricolage Grotesque",system-ui,sans-serif);margin:0}' +
     '.tep-zoom{display:flex;align-items:center;gap:8px;justify-content:center;font:700 13px var(--display,system-ui,sans-serif);color:#4A2C1F;margin:10px auto 0;max-width:320px}.tep-zoom input{flex:1;accent-color:#4A2C1F;height:28px}' +
     '.tep-zoom button{all:unset;box-sizing:border-box;width:34px;height:34px;flex:none;border-radius:50%;border:1.5px solid #4A2C1F;color:#4A2C1F;font:700 20px/31px var(--display,system-ui,sans-serif);text-align:center;cursor:pointer;background:#fff}.tep-zoom button:hover{background:#4A2C1F;color:#FBFAF7}.tep-zoom button:focus-visible{outline:3px solid #8C6A55;outline-offset:2px}' +
     '.tep-aviso{background:#FFF4DB;border:1px solid #F0D58C;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45;color:#5a4410;margin:0 0 12px;max-width:520px}' +
@@ -218,8 +218,7 @@
         if (!foto) {
           h += '<button type="button" class="tep-up" data-a="subir"><b>📷 ' + esc(modo === 'home' ? T.homeSubir : T.subir) + '</b>' + esc(modo === 'home' ? T.homeSubirSub : T.subirSub) + '</button>';
         } else {
-          var tactil = window.matchMedia && matchMedia('(pointer: coarse)').matches;
-          h += '<div class="tep-encuadre"><b>✥ ' + esc(T.encuadra) + '</b>' + esc(tactil ? T.tactil : T.raton) +
+          h += '<div class="tep-encuadre"><b>✥ ' + esc(T.encuadra) + '</b>' +
             '<div class="tep-zoom"><span>' + esc(T.acercar) + '</span><button type="button" data-a="menos" aria-label="' + esc(T.acercar) + ' −">−</button><input type="range" min="1" max="4" step="0.01" value="' + (foto.z || 1) + '" aria-label="' + esc(T.acercar) + '"><button type="button" data-a="mas" aria-label="' + esc(T.acercar) + ' +">+</button></div></div>';
           h += '<p class="tep-hint">' + (modo === 'home' ? esc(T.lista) + ' · ' : '') + '<button type="button" data-a="subir">' + esc(T.cambiar) + '</button><button type="button" data-a="quitar">' + esc(T.quitar) + '</button></p>';
           h += '<div class="tep-calidad"></div>';
