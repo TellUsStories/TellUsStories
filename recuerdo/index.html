@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Mensajes para ti · Tale Us Stories</title>
 <link rel="icon" href="/favicon.ico">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Caveat:wght@600;700&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Caveat:wght@600;700&family=Mansalva&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
 <style>
 *{margin:0;box-sizing:border-box}
 body{font-family:Literata,Georgia,serif;color:#4A2C1F;background:#F7F1E8;min-height:100vh}
@@ -13,6 +13,8 @@ body{font-family:Literata,Georgia,serif;color:#4A2C1F;background:#F7F1E8;min-hei
 .raya{width:30px;height:3px;background:#8C6A55;border-radius:3px;margin:6px auto 0}
 .cover{position:relative;width:200px;aspect-ratio:416/588;box-shadow:4px 8px 22px rgba(58,42,26,.3);border-radius:3px;background:#eee center/cover}
 .cover span{position:absolute;left:15%;right:15%;top:31.5%;height:31%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-family:Caveat,cursive;font-weight:700;font-size:26px;line-height:1.05;color:#4A2C1F;padding:6px}
+.cover.lisa span{left:12%;right:12%;top:30%;height:40%;font-family:Mansalva,cursive;font-weight:400;line-height:1.1}
+.cover .franja{position:absolute;left:0;top:0;bottom:0;width:6.7%}
 .eti{font-family:'Bricolage Grotesque',Arial,sans-serif;font-weight:800;font-size:12px;letter-spacing:3px;color:#7A8674;margin-top:4px}
 h1{font-family:Caveat,cursive;font-weight:700;font-size:40px;line-height:1.05}
 .sub{font-size:15px;line-height:1.55;color:#6F5A4C}
@@ -24,7 +26,9 @@ video{background:#000}
 .vacio{background:#fff;border:1px solid #E3D6C8;border-radius:16px;padding:18px;font-size:15px;line-height:1.55;color:#6F5A4C}
 .foot{font-size:12.5px;color:#8a7060;line-height:1.5;margin-top:10px}
 .foot a{color:#8C6A55}
-</style></head><body>
+</style>
+<script src="/portadas.js?v=20261211a"></script>
+</head><body>
 <div class="w" id="w"><div><a class="marca" href="/">TALE US STORIES</a><div class="raya"></div></div><p class="sub">…</p></div>
 <script>
 (function(){
@@ -46,8 +50,12 @@ video{background:#000}
     document.documentElement.lang=L;
     function f(s,q){q=q||'';return s.replace('{q}',q).replace('{Q}',may(q)).replace('{N}',nombres(d.nino,L)).replace('{X}',ms.length)}
     function fecha(iso){var x=new Date(iso);if(isNaN(x))return '';return t.fe.replace('{d}',x.getDate()).replace('{m}',t.meses[x.getMonth()]).replace('{a}',x.getFullYear())}
-    var cv=el('div','cover');cv.style.backgroundImage='url(/img/portadas/'+(d.portada||'1')+'-mini.jpg)';
-    if(d.nino){var s=el('span');s.append(t.para);s.append(document.createElement('br'));s.append(nombres(d.nino,L));cv.append(s)}
+    // Portada del libro: los estampados con su imagen; Sobria y Foto (13–28) de su color liso y la letra de su color
+    // (en Foto, la franja a la izquierda; aquí no se enseña la foto)
+    var P=window.TUSPortadas, dp=P&&/^\d+$/.test(String(d.portada||''))?P.diseno(d.portada):null, cv=el('div','cover');
+    if(dp&&dp.liso){cv.className='cover lisa';cv.style.background=dp.fondo;if(dp.tipo==='foto'){var fr=el('i','franja');fr.style.background=dp.letra;cv.append(fr)}}
+    else cv.style.backgroundImage='url(/img/portadas/'+(d.portada||'1')+'-mini.jpg)';
+    if(d.nino){var s=el('span');if(dp&&dp.liso)s.style.color=dp.letra;s.append(t.para);s.append(document.createElement('br'));s.append(nombres(d.nino,L));cv.append(s)}
     w.append(cv);
     // Que los nombres quepan siempre dentro del recuadro de la portada
     (function(){var s=cv.querySelector('span');if(!s)return;function ajusta(){var z=26;s.style.fontSize=z+'px';while(s.scrollHeight>s.clientHeight+1&&z>12){z--;s.style.fontSize=z+'px'}}ajusta();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(ajusta)})();
