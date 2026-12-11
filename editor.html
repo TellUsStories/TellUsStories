@@ -533,13 +533,14 @@ function validarLibro() {
   // Si el libro tiene menos, el final se completa en blanco
   (pedido ? Promise.resolve() : cargarPedido()).then(function () {
     var max = /blanda/i.test(pedido.formato) ? 26 : 27;
-    if (paginas.length > max) { avisar('El libro tiene ' + paginas.length + ' páginas y como máximo caben ' + max + '. Elimina ' + (paginas.length - max) + ' antes de validarlo.'); return false; }
+    // 11/12 (Cris): libros más largos (Javi, Ricardo) se pueden validar avisando de que llevan más hojas
+    var extra = paginas.length > max ? '⚠️ El libro tiene ' + paginas.length + ' páginas y el precio normal incluye ' + max + ': se imprimirá con todas (más hojas en Gelato, cuesta algo más).\n\n' : '';
     // Antes de montar el PDF: un mismo nombre escrito de dos formas (Mia / Mía) se avisa y se puede corregir antes
     var dudas = nombresDistintos();
     var pregunta = dudas.length
       ? 'Antes de montar el PDF, revisa estos nombres: están escritos de más de una forma en el libro.\n\n' + dudas.join('\n') + '\n\n¿Validar el libro igualmente?'
       : '¿Validar el libro tal como está ahora? Se marcará como aprobado en la hoja de pedidos y se montará el PDF para imprimir (te llega por email en unos minutos).';
-    return preguntar(pregunta);
+    return preguntar(extra + pregunta);
   }).then(function (si) { if (si) validarYa(); });
 }
 // Nombres del libro escritos de formas distintas (solo cambia una tilde o una mayúscula). Cuentan como nombres
