@@ -84,11 +84,18 @@
       if (!W || !H) return false;
       var c = document.createElement('canvas'); c.width = W; c.height = H;
       var x = c.getContext('2d'); x.drawImage(img, 0, 0);
-      var dat = x.getImageData(0, 0, W, H), px = dat.data, s = [0, 0, 0], n = 0;
-      for (var k = 0; k < px.length; k += 16) {
-        var r = px[k], g = px[k + 1], b = px[k + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-        if (mn >= 215 && (mx - mn) / mx < 0.13) { s[0] += r; s[1] += g; s[2] += b; n++; }
-      }
+      var dat = x.getImageData(0, 0, W, H), px = dat.data, s, n;
+      // 11/12: si el papel salio amarillento tras un retoque (p. ej. 246,236,212), con el criterio estricto no se
+      // encontraba papel y no se corregia; entonces se mira otra vez con un criterio algo mas amplio.
+      var medir = function (minV, sat) {
+        s = [0, 0, 0]; n = 0;
+        for (var k = 0; k < px.length; k += 16) {
+          var r = px[k], g = px[k + 1], b = px[k + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+          if (mn >= minV && (mx - mn) / mx < sat) { s[0] += r; s[1] += g; s[2] += b; n++; }
+        }
+      };
+      medir(215, 0.13);
+      if (n < px.length / 16 * 0.01) medir(200, 0.17);
       if (n < px.length / 16 * 0.01) return false;
       var m = [s[0] / n, s[1] / n, s[2] / n];
       var delta = [PAPEL_OBJ[0] - m[0], PAPEL_OBJ[1] - m[1], PAPEL_OBJ[2] - m[2]];
