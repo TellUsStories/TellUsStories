@@ -92,7 +92,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Primera portada que se ve (diseño 5): se pide enseguida para que el libro salga antes -->
-<link rel="preload" as="image" href="/img/portadas/5.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="/img/portadas/8.jpg" fetchpriority="high">
 <!-- Ninguna letra frena la página: se pinta con la del sistema y cambia a la buena al llegar (media="print" y al
      cargar pasa a "all"). Primero las del texto; las de las portadas de muestra (Allura, Amatic, PT Serif, Playfair,
      Dancing Script, Cormorant) después. -->
@@ -457,7 +457,7 @@
         <div class="paso-c"><span><b>1</b>Qui és per als nens?</span><div class="chips" id="c-rol" role="group" aria-label="Qui és per als nens"></div><label class="yo"><input type="checkbox" id="c-yo"> És la meva pròpia història: l'explico jo</label></div>
         <div class="paso-c"><label for="c-nombre"><b>2</b>Com es diu?</label><input class="campo" id="c-nombre" placeholder="Ex.: Carla" maxlength="14" autocomplete="off"></div>
         <div class="paso-c"><label for="c-ninos"><b>3</b>Per a quins nens és?</label><input class="campo" id="c-ninos" placeholder="Ex.: Mia i Leo" maxlength="40" autocomplete="off"></div>
-        <div class="paso-c"><span><b>4</b>Tria la portada <span class="color-nombre" id="c-estilo-nombre"></span></span><div class="estilos" id="c-estilo" role="group" aria-label="Estil de portada"></div></div>
+        <div class="paso-c"><span><b>4</b>Tria la portada <span class="color-nombre" id="c-estilo-nombre"></span></span><div id="c-estilo"></div></div>
         <a class="boton" id="c-empezar" href="/ca/formulario-nuevo">Comença el llibre →</a>
         <p class="c-formato" id="c-formato" hidden></p>
       </div>
@@ -607,7 +607,8 @@
 
 <div class="barra"><div><small>El teu llibre des de</small><b>43,50 €</b></div><a href="#portada">Crea el llibre</a></div>
 
-<script src="/portadas.js?v=20261115l"></script>
+<script src="/portadas.js?v=20261211a"></script>
+<script src="/elegir-portada.js?v=20261211a"></script>
 <script>
   // Las portadas (portadas.js): cada diseño con su color fijo y el nombre escrito en la etiqueta
   function portada(diseno, nombre, calidad, genero) { return '<div class="real">' + TUSPortadas.svg(diseno, nombre, null, { calidad: calidad, genero: genero }) + '</div>'; }
@@ -699,7 +700,7 @@
 
   // La etiqueta tachada cambia como un gif; la portada de la derecha cambia con ella
   (function () {
-    var ROTULOS = [['Mare', 'Elena', 5, 'f'], ['Pare', 'Marc', 4, 'm'], ['Àvia', 'Rosa', 1, 'f'], ['Avi', 'Albert', 7, 'm'], ['Tieta', 'Laura', 3, 'f'], ['Tiet', 'Dani', 6, 'm']];
+    var ROTULOS = [['Mare', 'Elena', 8, 'f'], ['Pare', 'Marc', 4, 'm'], ['Àvia', 'Rosa', 1, 'f'], ['Avi', 'Albert', 9, 'm'], ['Tieta', 'Laura', 3, 'f'], ['Tiet', 'Dani', 6, 'm']];
     var et = document.getElementById('etiqueta'), nm = document.getElementById('nombre-mano'), pila = document.getElementById('pila'), i = 0;
     ROTULOS.forEach(function (r, k) { var d = document.createElement('div'); if (k === 0) d.className = 'on'; d.innerHTML = portada(r[2], r[1], null, r[3]); pila.appendChild(d); });
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -788,24 +789,23 @@
     var rolBox = document.getElementById('c-rol'), estBox = document.getElementById('c-estilo');
     // Solo para mostrar en catalán: el valor que se envía al formulario (rol) sigue en castellano
     var ROL_CA = { 'Mamá': 'Mare', 'Papá': 'Pare', 'Abuela': 'Àvia', 'Abuelo': 'Avi', 'Tía': 'Tieta', 'Tío': 'Tiet', 'Otra persona': 'Una altra persona' };
-    var PORTADA_CA = { 1: 'Vichy rosa', 2: 'Floral', 3: 'Escocès', 4: 'Escacs', 5: 'Ratlles mandarina', 6: 'Vichy verd', 7: 'Ratlles verdes', 8: 'Quadres', 9: 'Ratlles sàlvia', 10: 'Ikat blau', 11: 'Ratlles corall', 12: 'Escocès lavanda' };
-    function nomPortada(e) { return PORTADA_CA[e.n] || e.nombre; }
     ['Mamá', 'Papá', 'Abuela', 'Abuelo', 'Tía', 'Tío', 'Otra persona'].forEach(function (r) {
       var b = document.createElement('button'); b.type = 'button'; b.textContent = ROL_CA[r] || r; b.setAttribute('aria-pressed', r === cfg.rol);
       b.onclick = function () { cfg.rol = r; rolBox.querySelectorAll('button').forEach(function (o) { o.setAttribute('aria-pressed', o === b); }); pinta(); };
       rolBox.appendChild(b);
     });
-    TUSPortadas.disenos.forEach(function (e) {
-      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', e.n === cfg.estilo); b.setAttribute('aria-label', 'Portada ' + nomPortada(e));
-      b.dataset.n = e.n; b.dataset.nombre = nomPortada(e);
-      b.onclick = function () { cfg.estilo = e.n; estBox.querySelectorAll('button').forEach(function (o) { o.setAttribute('aria-pressed', o === b); }); pinta(); };
-      estBox.appendChild(b);
+    // Estilo de portada: tres pestañas (Estampados · Sobria · Foto) con elegir-portada.js. En Foto se puede subir una
+    // foto, verla en blanco y negro y encuadrarla en la portada grande; pasa sola al formulario (IndexedDB)
+    var sel = TUSElegir.montar({
+      caja: estBox, modo: 'home', inicial: cfg.estilo, vista: document.getElementById('c-vista'), claseVista: 'real',
+      nombre: function () { return cfg.nombre || 'Carla'; },
+      genero: function () { return { 'Mamá': 'f', 'Abuela': 'f', 'Tía': 'f', 'Papá': 'm', 'Abuelo': 'm', 'Tío': 'm' }[cfg.rol] || (cfg.nombre ? '' : 'f'); },
+      alCambiar: function (n) { cfg.estilo = n; pinta(); }
     });
     function pinta() {
-      var n = cfg.nombre || 'Carla', g = { 'Mamá': 'f', 'Abuela': 'f', 'Tía': 'f', 'Papá': 'm', 'Abuelo': 'm', 'Tío': 'm' }[cfg.rol] || (cfg.nombre ? '' : 'f');
-      document.getElementById('c-vista').innerHTML = portada(cfg.estilo, n, null, g);
-      estBox.querySelectorAll('button').forEach(function (b) { b.innerHTML = portada(+b.dataset.n, n, 'mini', g) + '<span>' + b.dataset.nombre + '</span>'; });
-      document.getElementById('c-estilo-nombre').textContent = '· ' + nomPortada(TUSPortadas.diseno(cfg.estilo));
+      var n = cfg.nombre || 'Carla';
+      sel.repinta();
+      document.getElementById('c-estilo-nombre').textContent = '· ' + sel.etiqueta();
       var q = new URLSearchParams({ nombre: cfg.nombre, ninos: cfg.ninos, rol: cfg.rol, portada: cfg.estilo }); if (cfg.yo) q.set('yo', '1'); if (cfg.formato) q.set('formato', cfg.formato);
       var a = document.getElementById('c-empezar');
       a.href = 'formulario-nuevo.html?' + q.toString();
