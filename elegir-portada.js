@@ -7,7 +7,7 @@
   var P = window.TUSPortadas;
   var TXT = {
     es: { colorTapa: 'Color de la tapa', subir: 'Sube la foto para la portada', subirSub: 'Saldrá en blanco y negro, como en el ejemplo', homeSubir: 'Sube una foto y mírala en la portada', homeSubirSub: 'Si prefieres, puedes subirla luego en el formulario',
-      arrastra: 'Arrastra la foto para encuadrarla', acercar: 'Acercar', cambiar: 'Cambiar foto', quitar: 'Quitar', lista: '✓ Foto lista: pasará sola al formulario',
+      arrastra: 'Arrastra la foto para moverla y usa − / + (o pellizca) para ampliarla', acercar: 'Ampliar', cambiar: 'Cambiar foto', quitar: 'Quitar', lista: '✓ Foto lista: pasará sola al formulario',
       aviso: 'Esta foto es pequeña y puede verse borrosa al imprimirse. Si tienes otra de más calidad, súbela; si no, puedes seguir con esta.',
       bloqueo: 'Esta foto es demasiado pequeña para imprimirla bien en la portada. Aléjala un poco o sube otra de más calidad.',
       bloqueoSinZoom: 'Esta foto es demasiado pequeña para imprimirla bien en la portada. Sube otra de más calidad.',
@@ -16,7 +16,7 @@
       notaDed: 'En esta portada, los nombres de los niños ya salen en grande detrás. No hace falta empezar la dedicatoria con «Para…» ni con sus nombres.',
       propone: 'Tu dedicatoria empieza por «{x}», y eso ya sale detrás. ¿Lo quitamos? Así quedaría: «{y}»', si: 'Sí, quitarlo', no: 'Dejarla así' },
     ca: { colorTapa: 'Color de la tapa', subir: 'Puja la foto per a la portada', subirSub: 'Sortirà en blanc i negre, com a l’exemple', homeSubir: 'Puja una foto i mira-la a la portada', homeSubirSub: 'Si ho prefereixes, la pots pujar després al formulari',
-      arrastra: 'Arrossega la foto per enquadrar-la', acercar: 'Apropa', cambiar: 'Canvia la foto', quitar: 'Treu-la', lista: '✓ Foto a punt: passarà sola al formulari',
+      arrastra: 'Arrossega la foto per moure-la i fes servir − / + (o pessiga) per ampliar-la', acercar: 'Amplia', cambiar: 'Canvia la foto', quitar: 'Treu-la', lista: '✓ Foto a punt: passarà sola al formulari',
       aviso: 'Aquesta foto és petita i pot quedar borrosa en imprimir-la. Si en tens una de més qualitat, puja-la; si no, pots continuar amb aquesta.',
       bloqueo: 'Aquesta foto és massa petita per imprimir-la bé a la portada. Allunya-la una mica o puja’n una de més qualitat.',
       bloqueoSinZoom: 'Aquesta foto és massa petita per imprimir-la bé a la portada. Puja’n una de més qualitat.',
@@ -25,7 +25,7 @@
       notaDed: 'En aquesta portada, els noms dels nens ja surten en gran al darrere. No cal començar la dedicatòria amb «Per a…» ni amb els seus noms.',
       propone: 'La teva dedicatòria comença per «{x}», i això ja surt al darrere. Ho traiem? Quedaria així: «{y}»', si: 'Sí, treu-ho', no: 'Deixa-la així' },
     en: { colorTapa: 'Cover colour', subir: 'Upload the photo for the cover', subirSub: 'It will be printed in black and white, like the example', homeSubir: 'Upload a photo and see it on the cover', homeSubirSub: 'If you prefer, you can upload it later in the form',
-      arrastra: 'Drag the photo to frame it', acercar: 'Zoom', cambiar: 'Change photo', quitar: 'Remove', lista: '✓ Photo ready: it will go straight to the form',
+      arrastra: 'Drag the photo to move it and use − / + (or pinch) to zoom in', acercar: 'Zoom', cambiar: 'Change photo', quitar: 'Remove', lista: '✓ Photo ready: it will go straight to the form',
       aviso: 'This photo is small and may look blurry when printed. If you have a better-quality one, upload it; if not, you can carry on with this one.',
       bloqueo: 'This photo is too small to print well on the cover. Zoom out a little or upload a better-quality one.',
       bloqueoSinZoom: 'This photo is too small to print well on the cover. Please upload a better-quality one.',
@@ -59,7 +59,8 @@
     '.tep-up b{display:block;font:700 14px var(--display,"Bricolage Grotesque",system-ui,sans-serif);color:#4A2C1F}' +
     '.tep-hint{font-size:12.5px;line-height:1.45;color:#6F5A4C;text-align:center;margin:0 0 10px}' +
     '.tep-hint button{all:unset;cursor:pointer;color:#4A2C1F;text-decoration:underline;font-weight:600;margin:0 4px}' +
-    '.tep-zoom{display:flex;align-items:center;gap:10px;justify-content:center;font:600 12.5px var(--display,system-ui,sans-serif);color:#6F5A4C;margin:0 auto 10px;max-width:280px}.tep-zoom input{flex:1;accent-color:#4A2C1F}' +
+    '.tep-zoom{display:flex;align-items:center;gap:8px;justify-content:center;font:700 13px var(--display,system-ui,sans-serif);color:#4A2C1F;margin:0 auto 10px;max-width:320px}.tep-zoom input{flex:1;accent-color:#4A2C1F;height:28px}' +
+    '.tep-zoom button{all:unset;box-sizing:border-box;width:34px;height:34px;flex:none;border-radius:50%;border:1.5px solid #4A2C1F;color:#4A2C1F;font:700 20px/31px var(--display,system-ui,sans-serif);text-align:center;cursor:pointer;background:#fff}.tep-zoom button:hover{background:#4A2C1F;color:#FBFAF7}.tep-zoom button:focus-visible{outline:3px solid #8C6A55;outline-offset:2px}' +
     '.tep-aviso{background:#FFF4DB;border:1px solid #F0D58C;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45;color:#5a4410;margin:0 0 12px;max-width:520px}' +
     '.tep-aviso.mal{background:#FCECEA;border-color:#E8A29A;color:#7a2318}' +
     '.tep-nota{background:#F4EFE7;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5;color:#4A2C1F;margin:10px 0 0;max-width:520px}' +
@@ -217,7 +218,7 @@
           h += '<button type="button" class="tep-up" data-a="subir"><b>📷 ' + esc(modo === 'home' ? T.homeSubir : T.subir) + '</b>' + esc(modo === 'home' ? T.homeSubirSub : T.subirSub) + '</button>';
         } else {
           h += '<p class="tep-hint">' + esc(modo === 'home' ? T.lista : T.arrastra) + ' · <button type="button" data-a="subir">' + esc(T.cambiar) + '</button><button type="button" data-a="quitar">' + esc(T.quitar) + '</button></p>' +
-            '<div class="tep-zoom">' + esc(T.acercar) + ' <input type="range" min="1" max="4" step="0.01" value="' + (foto.z || 1) + '" aria-label="' + esc(T.acercar) + '"></div>';
+            '<div class="tep-zoom"><span>' + esc(T.acercar) + '</span><button type="button" data-a="menos" aria-label="' + esc(T.acercar) + ' −">−</button><input type="range" min="1" max="4" step="0.01" value="' + (foto.z || 1) + '" aria-label="' + esc(T.acercar) + '"><button type="button" data-a="mas" aria-label="' + esc(T.acercar) + ' +">+</button></div>';
           h += '<div class="tep-calidad"></div>';
         }
         h += '<div class="tep-nota-foto"></div>';
@@ -258,6 +259,7 @@
       if (b.dataset.t) { tipo = b.dataset.t; if (P.diseno(n).tipo !== tipo) n = P.otroTipo(n, tipo); pinta(); cambia(); return; }
       if (b.dataset.n) { n = +b.dataset.n; pinta(); cambia(); return; }
       if (b.dataset.a === 'subir') { input.click(); return; }
+      if ((b.dataset.a === 'mas' || b.dataset.a === 'menos') && foto) { ponZoom((foto.z || 1) + (b.dataset.a === 'mas' ? .25 : -.25)); return; }
       if (b.dataset.a === 'quitar') { if (foto && foto.src) URL.revokeObjectURL(foto.src); foto = null; error = ''; pinta(); fotoCambia(); }
     });
     caja.addEventListener('input', function (ev) {
@@ -268,21 +270,36 @@
     function ajusta() {
       var e = P.encuadre(foto); foto.x = (e.x + e.w / 2) / foto.w; foto.y = (e.y + e.h / 2) / foto.h;
     }
+    // Ampliar: con los botones − / +, la barra, la rueda del ratón o pellizcando con dos dedos
+    function ponZoom(z) {
+      if (!foto) return; foto.z = Math.max(1, Math.min(4, z)); ajusta(); mueveFoto(); fotoMovida();
+      [].slice.call(caja.querySelectorAll('.tep-zoom input')).forEach(function (r) { r.value = foto.z; });
+    }
+    function enArrastre(t) { var a = t && t.closest && t.closest('.tep-arrastre'); if (!a) return null; var cont = a.parentNode; return (caja.contains(cont) || (op.vista && op.vista.contains(cont))) ? a : null; }
+    document.addEventListener('wheel', function (ev) {
+      if (!foto || !enArrastre(ev.target)) return;
+      ev.preventDefault(); ponZoom((foto.z || 1) * (ev.deltaY < 0 ? 1.08 : 1 / 1.08));
+    }, { passive: false });
+    var dedos = {}, pelliz = null;
+    function distDedos() { var k = Object.keys(dedos); if (k.length < 2) return 0; var a = dedos[k[0]], b = dedos[k[1]]; return Math.hypot(a.x - b.x, a.y - b.y); }
     // Arrastrar la foto dentro del hueco (ratón o dedo)
     var arr = null;
     document.addEventListener('pointerdown', function (ev) {
       var a = ev.target.closest && ev.target.closest('.tep-arrastre'); if (!a || !foto) return;
       var cont = a.parentNode; if (!(caja.contains(cont) || (op.vista && op.vista.contains(cont)))) return;
       ev.preventDefault(); a.classList.add('moviendo');
+      dedos[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+      if (Object.keys(dedos).length >= 2) { pelliz = { d: distDedos(), z: foto.z || 1 }; arr = null; return; }
       try { a.setPointerCapture(ev.pointerId); } catch (e) {}
       arr = { a: a, x: ev.clientX, y: ev.clientY, fx: foto.x, fy: foto.y, px: cont.getBoundingClientRect().width / P.W };
     });
     document.addEventListener('pointermove', function (ev) {
+      if (dedos[ev.pointerId]) { dedos[ev.pointerId] = { x: ev.clientX, y: ev.clientY }; if (pelliz && foto) { var d = distDedos(); if (d && pelliz.d) ponZoom(pelliz.z * d / pelliz.d); return; } }
       if (!arr || !foto) return;
       var e = P.encuadre(foto), dx = (ev.clientX - arr.x) / arr.px / e.s, dy = (ev.clientY - arr.y) / arr.px / e.s;
       foto.x = arr.fx - dx / foto.w; foto.y = arr.fy - dy / foto.h; ajusta(); mueveFoto();
     });
-    function suelta() { if (!arr) return; arr.a.classList.remove('moviendo'); arr = null; fotoMovida(); }
+    function suelta(ev) { if (ev && dedos[ev.pointerId]) { delete dedos[ev.pointerId]; if (Object.keys(dedos).length < 2 && pelliz) { pelliz = null; [].slice.call(document.querySelectorAll('.tep-arrastre.moviendo')).forEach(function (x) { x.classList.remove('moviendo'); }); fotoMovida(); } } if (!arr) return; arr.a.classList.remove('moviendo'); arr = null; fotoMovida(); }
     document.addEventListener('pointerup', suelta); document.addEventListener('pointercancel', suelta);
     pinta();
     return {
