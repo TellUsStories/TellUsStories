@@ -5,6 +5,14 @@
   var SANGRADO = 4;                       // Gelato pide 4 mm de sangrado por cada lado
   var PAG = { w: 210 + 2 * SANGRADO, h: 280 + 2 * SANGRADO };
   var PAPEL = '#F9F3E8', TINTA = '#3D2B1F';
+  // Letras de Sobria y Foto (Inter) y de su contraportada (Mansalva): solo se cargan al dibujar una de ellas
+  // (con los estampados no cambia nada)
+  function letrasLisas() {
+    if (typeof document === 'undefined' || document.querySelector('link[href*="Mansalva"]')) return;
+    var lf = document.createElement('link'); lf.rel = 'stylesheet';
+    lf.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@500;800&family=Mansalva&display=block';
+    (document.head || document.documentElement).appendChild(lf);
+  }
 
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
@@ -13,10 +21,29 @@
   // Sin t\u00edtulo ni texto = p\u00e1gina de solo ilustraci\u00f3n.
   // Con dise\u00f1o: la acuarela de la portada hace de marco y encima va una hoja de papel con la doble l\u00ednea
   // en la tinta del dise\u00f1o; arriba el t\u00edtulo, una estrella dorada y el texto; la ilustraci\u00f3n llena la hoja.
+  // ---------- Marco de las páginas interiores de Sobria y Foto (diseños lisos, n 13–28) ----------
+  // Cris eligió el 11/12 la opción 'a'. Para cambiar de opción, cambiar SOLO esta línea:
+  //   'a' = marco liso del color de la tapa
+  //   'b' = marco del color de la tapa con un filete fino del color de la letra alrededor de la hoja
+  //   'c' = como 'a' y, en Foto, una franja del color de la letra en el lado del lomo
+  var MARCO_LISO = 'a';
+  // Lo que va encima del marco liso (filete o franja), según MARCO_LISO. lomoDcha = el lomo queda a la derecha de la página
+  function extraLiso(d, M, lomoDcha) {
+    if (!d.liso) return '';
+    if (MARCO_LISO === 'b') return '<div style="position:absolute;inset:' + (M - 2.6) + 'mm;border:.5mm solid ' + d.letra + ';pointer-events:none"></div>';
+    if (MARCO_LISO === 'c' && d.tipo === 'foto') return '<div style="position:absolute;top:0;bottom:0;' + (lomoDcha ? 'right' : 'left') + ':0;width:' + (SANGRADO + 5) + 'mm;background:' + d.letra + '"></div>';
+    return '';
+  }
+  // Los pedidos de Sobria y Foto que lleguen de Make solo con color (n 13–28) también llevan su marco
+  function disenoDe(o) {
+    if (o.diseno) return o.diseno;
+    var c = String(o.color || '').trim();
+    return /^(1[3-9]|2[0-8])$/.test(c) ? c : '';
+  }
   function pagina(o) {
     var conTexto = !!(o.titulo || o.texto);
-    if (!o.diseno) return paginaSinMarco(o, conTexto);
-    var d = TUSPortadas.diseno(o.diseno), M = { x: SANGRADO + 11, y: SANGRADO + 11 }, marco = TUSPortadas.fondo(d, 'hd');   // 11 mm de marco visible
+    if (!disenoDe(o)) return paginaSinMarco(o, conTexto);
+    var d = TUSPortadas.diseno(disenoDe(o)), M = { x: SANGRADO + 11, y: SANGRADO + 11 }, marco = TUSPortadas.fondo(d, 'hd');   // 11 mm de marco visible
     // o.sobresale: la ilustraci\u00f3n baja por encima del marco hasta el borde de la p\u00e1gina (en ~1 de cada 4 p\u00e1ginas).
     // La hoja llega entonces hasta abajo y la doble l\u00ednea se desvanece antes de llegar a la ilustraci\u00f3n.
     var sale = !!o.sobresale;
@@ -25,8 +52,9 @@
     // espejo para que, en el centro del libro abierto, el estampado de una p\u00e1gina contin\u00fae reflejado en la otra
     var espejo = numero(o) && numero(o) % 2 === 0 ? 'transform:scaleX(-1);' : '';
     var h = '<style>.tus-pag .hl{color:inherit;font-weight:500}</style>' +
-      '<div class="tus-pag" style="position:relative;overflow:hidden;width:' + PAG.w + 'mm;height:' + PAG.h + 'mm;background:' + d.papel + '">' +
-      '<img src="' + marco + '" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;' + espejo + '">' +
+      '<div class="tus-pag" style="position:relative;overflow:hidden;width:' + PAG.w + 'mm;height:' + PAG.h + 'mm;background:' + (d.liso ? d.fondo : d.papel) + '">' +
+      // Sobria y Foto: el marco es el color liso de la tapa (sin acuarela)
+      (d.liso ? extraLiso(d, M.x, !!espejo) : '<img src="' + marco + '" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;' + espejo + '">') +
       '<div style="position:absolute;left:' + M.x + 'mm;right:' + M.x + 'mm;top:' + M.y + 'mm;bottom:' + (sale ? 0 : M.y) + 'mm;overflow:hidden;background:' + PAPEL + ';box-shadow:0 .6mm 1.6mm rgba(40,25,10,.25)">' +
         '<div style="position:absolute;inset:0;pointer-events:none;z-index:2;' + lineas + '">' +
           '<div style="position:absolute;inset:2.6mm;border:.6mm solid ' + d.titulo + '"></div>' +
@@ -272,8 +300,8 @@
       var ama = "font-family:'Amatic SC',cursive;font-weight:700;letter-spacing:.6mm;color:" + d.nombreCol + ';';
       var orn = '<div style="display:flex;align-items:center;justify-content:center;margin:7mm auto;width:70mm"><i style="flex:1;height:.3mm;background:' + d.titulo + ';opacity:.5"></i><span style="color:#E3A93C;font-size:4.5mm;line-height:1;margin:0 3mm">★</span><i style="flex:1;height:.3mm;background:' + d.titulo + ';opacity:.5"></i></div>';
       var frase = String(o.frase || T.frase);
-      return '<div class="tus-pag" style="position:relative;overflow:hidden;width:' + PAG.w + 'mm;height:' + PAG.h + 'mm;background:' + d.papel + '">' +
-        '<img src="' + TUSPortadas.fondo(d, 'hd') + '" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;' + espejo + '">' +
+      return '<div class="tus-pag" style="position:relative;overflow:hidden;width:' + PAG.w + 'mm;height:' + PAG.h + 'mm;background:' + (d.liso ? d.fondo : d.papel) + '">' +
+        (d.liso ? extraLiso(d, M, !!o.izquierda) : '<img src="' + TUSPortadas.fondo(d, 'hd') + '" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;' + espejo + '">') +
         '<div style="position:absolute;inset:' + M + 'mm;overflow:hidden;background:' + PAPEL + ';box-shadow:0 .6mm 1.6mm rgba(40,25,10,.25)">' +
           '<div style="position:absolute;inset:2.6mm;border:.6mm solid ' + d.titulo + '"></div>' +
           '<div style="position:absolute;inset:3.9mm;border:.25mm solid ' + d.titulo + '"></div>' +
@@ -290,8 +318,8 @@
         '</div>' +
       '</div>';
     }
-    return '<div class="tus-pag" style="position:relative;overflow:hidden;width:' + PAG.w + 'mm;height:' + PAG.h + 'mm;background:' + d.papel + '">' +
-      '<img src="' + TUSPortadas.fondo(d, 'hd') + '" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;' + espejo + '">' +
+    return '<div class="tus-pag" style="position:relative;overflow:hidden;width:' + PAG.w + 'mm;height:' + PAG.h + 'mm;background:' + (d.liso ? d.fondo : d.papel) + '">' +
+      (d.liso ? extraLiso(d, M, !!o.izquierda) : '<img src="' + TUSPortadas.fondo(d, 'hd') + '" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;' + espejo + '">') +
       '<div style="position:absolute;inset:' + M + 'mm;overflow:hidden;background:' + PAPEL + ';box-shadow:0 .6mm 1.6mm rgba(40,25,10,.25)">' +
         '<div style="position:absolute;inset:2.6mm;border:.6mm solid ' + d.titulo + '"></div>' +
         '<div style="position:absolute;inset:3.9mm;border:.25mm solid ' + d.titulo + '"></div>' +
@@ -339,6 +367,7 @@
 
   // o = { diseno (1\u20138; tambi\u00e9n vale o.estilo), nombre, dedicatoria, firma }
   function portada(m, o) {
+    if (TUSPortadas.diseno(o.diseno || o.estilo).liso) return portadaLisa(m, o, TUSPortadas.diseno(o.diseno || o.estilo));
     var H = hoja(m), F = m.contentFrontSize, B = m.contentBackSize, S = m.spineSize;
     var d = TUSPortadas.diseno(o.diseno || o.estilo), nombre = String(o.nombre || '').trim() || 'Carmen';
     var ratio = TUSPortadas.H / TUSPortadas.W, blanda = !m.wraparoundInsideSize;   // tapa blanda: sin cart\u00f3n ni bisagras
@@ -460,7 +489,140 @@
       '<div class="tus-portada-abierta" style="position:relative;overflow:hidden;width:' + H.width + 'mm;height:' + H.height + 'mm;background:' + d.papel + '">' + tras + del + lomo + '</div>' + ajuste;
   }
 
-  // Medidas de ejemplo (respuesta de Gelato para la tapa dura de 21 \u00d7 28). Las reales se piden a la API con el n\u00ba de p\u00e1ginas.
+  // ---------- Portada abierta de Sobria y Foto (diseños lisos, n 13–28) ----------
+  // o = { diseno, nombre, dedicatoria, firma, idioma, genero, foto }. o.foto = dirección de la foto de portada ya
+  // recortada y en blanco y negro (la manda el formulario en foto_portada; Make la sube a Drive y pasa su enlace).
+  // Toda la hoja (contraportada, lomo, portada y lo que se dobla hacia dentro o se corta) va del color de la tapa.
+  // Foto: la franja del color de la letra cubre el borde izquierdo de la portada, TODO el lomo (su ancho real, que
+  // Gelato calcula con las páginas) y el borde derecho de la contraportada, centrada en el lomo, en tapa dura y blanda.
+  // Contraportada: ver más abajo (la misma en Sobria y Foto, con las medidas de TUSPortadas.LISOS.trasera).
+  function portadaLisa(m, o, d) {
+    letrasLisas();
+    var H = hoja(m), F = m.contentFrontSize, B = m.contentBackSize, S = m.spineSize, blanda = !m.wraparoundInsideSize;
+    // En tapa dura cada cara que se ve incluye su bisagra (igual que en los estampados)
+    if (!blanda && m.jointFrontSize && m.jointBackSize) {
+      F = { left: m.jointFrontSize.left, top: F.top, width: F.width + m.jointFrontSize.width, height: F.height };
+      B = { left: B.left, top: B.top, width: B.width + m.jointBackSize.width, height: B.height };
+    }
+    var L = TUSPortadas.LISOS, W = TUSPortadas.W, HH = TUSPortadas.H, k = F.width / W;   // mm por px del dibujo de la portada
+    var nombre = String(o.nombre || '').trim() || 'Carmen', foto = d.tipo === 'foto';
+    var fr = foto ? L.foto.franja * k : 0, x1 = S.left - fr, x2 = S.left + S.width + fr;   // la franja, centrada en el lomo
+    var letra = "font-family:'" + L.letra + "','Arial Black',sans-serif;";
+    var h = '<div class="tus-portada-abierta" style="position:relative;overflow:hidden;width:' + H.width + 'mm;height:' + H.height + 'mm;background:' + d.fondo + '">';
+    if (foto) h += '<div style="position:absolute;left:' + x1.toFixed(2) + 'mm;top:0;width:' + (x2 - x1).toFixed(2) + 'mm;height:' + H.height + 'mm;background:' + d.letra + '"></div>';
+    // La misma textura suave de la portada de la web, en toda la hoja (la misma escala que en el dibujo de 832 px)
+    if (L.textura) {
+      var vw = H.width / k, vh = H.height / k;
+      h += '<svg viewBox="0 0 ' + vw.toFixed(1) + ' ' + vh.toFixed(1) + '" preserveAspectRatio="none" style="position:absolute;left:0;top:0;width:' + H.width + 'mm;height:' + H.height + 'mm">' + TUSPortadas.textura('tus-tx' + d.n, vw.toFixed(1), vh.toFixed(1), 3 + d.indice) + '</svg>';
+    }
+    // Portada: el mismo dibujo que en la web, sin fondo ni franja (ya están en la hoja). La cara impresa es algo más
+    // ancha que el dibujo (3:4 frente a 832:1176), así que sobra alto: en Foto se centra (la foto queda en medio) y en
+    // Sobria se apoya abajo, para que el nombre quede a la misma distancia del borde que en la web.
+    var alto = HH * k, arriba = foto ? F.top + F.height / 2 - alto / 2 : F.top + F.height - alto;
+    h += '<div style="position:absolute;left:' + F.left + 'mm;top:' + arriba.toFixed(2) + 'mm;width:' + F.width + 'mm;height:' + alto.toFixed(2) + 'mm">' +
+      TUSPortadas.svg(d.n, nombre, null, { calidad: 'hd', sinFondo: true, sinFranja: true, foto: o.foto || null, idioma: o.idioma, genero: o.genero, id: 'imp' }) + '</div>';
+    // Lomo: el título en vertical (se lee de arriba abajo), en Foto del color de la tapa sobre la franja
+    if (S.width >= 5) {
+      var LN = TUSPortadas.lineas(nombre, { idioma: o.idioma, genero: o.genero });
+      h += '<div style="position:absolute;left:' + S.left + 'mm;top:0;width:' + S.width + 'mm;height:' + H.height + 'mm">' +
+        '<div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg);white-space:nowrap;' + letra + 'font-weight:500;font-size:' + (S.width * .4).toFixed(2) + 'mm;letter-spacing:.25mm;text-transform:uppercase;color:' + (foto ? d.fondo : d.letra) + '">' +
+        esc(LN[0]) + ' <b style="font-weight:800">' + esc(LN[1]) + '</b></div></div>';
+    }
+    // Contraportada (la misma en Sobria y Foto; trasera5 y trasera-sobria de Cris, 11/12): arriba a la izquierda la
+    // dedicatoria y la firma en mayúsculas pequeñas; abajo a la derecha «para» y los nombres de los niños en letra de
+    // pincel (Mansalva); el logo «TALE US / STORIES» abajo en el centro. Las medidas están en TUSPortadas.LISOS.trasera
+    // (px del dibujo de 832 de ancho) y se escalan con la misma k en tapa dura y blanda. El dibujo cubre justo la cara
+    // que se ve: lo que va «desde arriba» se escala con su alto y lo que va «desde abajo» se mide desde su borde.
+    // maquetarTraseras() coloca los textos cuando ya están las letras (mide los textos de verdad).
+    var Hv = B.height / k, LT = String(o.idioma || 'es').slice(0, 2).toLowerCase(), ninos = String(o.ninos || '').trim() || nombre;
+    h += '<svg class="tus-trasera-lisa" viewBox="0 0 ' + W + ' ' + Hv.toFixed(1) + '" data-col="' + d.letra + '" data-franja="' + (foto ? L.foto.franja : 0) + '" data-ded="' + esc(String(o.dedicatoria || '').trim()) + '" data-firma="' + esc(String(o.firma || '').trim()) + '" data-ninos="' + esc(ninos) + '" data-idioma="' + esc(LT) + '"' +
+      ' style="position:absolute;left:' + B.left + 'mm;top:' + B.top + 'mm;width:' + B.width + 'mm;height:' + B.height + 'mm;overflow:visible"></svg>';
+    h += '</div>';
+    if (typeof document !== 'undefined') {
+      setTimeout(maquetarTraseras, 0);
+      // Se vuelve a maquetar cuando llegan las letras de verdad (las medidas cambian con la letra)
+      if (document.fonts && document.fonts.load) {
+        Promise.all([document.fonts.load('400 100px Mansalva'), document.fonts.load('500 20px Inter'), document.fonts.load('800 20px Inter')]).then(maquetarTraseras, maquetarTraseras);
+        if (!window.__tusTraseraFuentes && document.fonts.addEventListener) { window.__tusTraseraFuentes = true; document.fonts.addEventListener('loadingdone', function () { maquetarTraseras(); }); }
+      }
+    }
+    return '<style>.tus-portada-abierta svg.tus-portada{display:block;width:100%;height:100%}</style>' + h +
+      '<script>window.TUSImprenta&&TUSImprenta.maquetarTraseras();<\/script>';
+  }
+  // «Carmen, Leo y Martina» en el idioma del libro y en minúsculas; la «y» se queda pegada al nombre siguiente
+  function ninosPara(n, L) {
+    var TY = TUSPortadas.LISOS.trasera.y, Y = TY[L] || TY.es;
+    n = String(n || '').trim().replace(/\s+/g, ' ');
+    if (n.indexOf(',') >= 0 && !/ (y|e|i|and|&) /i.test(n)) { var k = n.lastIndexOf(','); n = n.slice(0, k).trim() + Y + n.slice(k + 1).trim(); }
+    n = n.replace(/ (y|e|i|and|&) /gi, Y);
+    return n.toLowerCase().split(Y).join(Y.replace(/ $/, ' '));
+  }
+  // Coloca los textos de las contraportadas de Sobria y Foto (la lógica de las muestras de Cris)
+  function maquetarTraseras() {
+    if (typeof document === 'undefined') return;
+    var NS = 'http://www.w3.org/2000/svg', T = TUSPortadas.LISOS.trasera, W = TUSPortadas.W, HH = TUSPortadas.H;
+    document.querySelectorAll('svg.tus-trasera-lisa').forEach(function (s) {
+      while (s.firstChild) s.removeChild(s.firstChild);
+      var col = s.getAttribute('data-col'), L = s.getAttribute('data-idioma') || 'es', FR = +s.getAttribute('data-franja') || 0;
+      var Hv = s.viewBox.baseVal.height, ky = Hv / HH;   // alto de la cara que se ve, en px del dibujo
+      function texto(x, y, tam, fam, peso, esp, t, anc) {
+        var e = document.createElementNS(NS, 'text');
+        e.setAttribute('x', x); e.setAttribute('y', y); e.setAttribute('font-family', fam); e.setAttribute('font-weight', peso); e.setAttribute('font-size', tam);
+        e.setAttribute('letter-spacing', esp || 0); e.setAttribute('fill', col); if (anc) e.setAttribute('text-anchor', anc);
+        e.textContent = t; s.appendChild(e); return e;
+      }
+      // Parte un texto en líneas que no pasen de «ancho» (palabras enteras; respeta los saltos de línea del cliente)
+      function partir(t, tam, fam, peso, esp, ancho) {
+        var sonda = texto(0, -999, tam, fam, peso, esp, ''), out = [];
+        String(t).split('\n').forEach(function (par) {
+          var linea = '';
+          par.split(' ').filter(Boolean).forEach(function (p) {
+            var prueba = linea ? linea + ' ' + p : p; sonda.textContent = prueba;
+            if (sonda.getComputedTextLength() > ancho && linea) { out.push(linea); linea = p; } else linea = prueba;
+          });
+          if (linea) out.push(linea);
+        });
+        s.removeChild(sonda); return out;
+      }
+      var inter = "'" + TUSPortadas.LISOS.letra + "', sans-serif", P = T.para, abajo = Hv - P.abajo;
+      // 1. La dedicatoria (tal cual la escribió el cliente, en mayúsculas) y la firma justo después, con el mismo estilo.
+      //    Si es muy larga, su letra baja un poco para no meterse en el «para» (en las normales no cambia nada)
+      var D = T.ded, y0 = D.y * ky, ded = s.getAttribute('data-ded') || '', firma = s.getAttribute('data-firma') || '';
+      var tam = D.tam, lineas, finDed, maxAbajo = abajo - P.linea * P.minTam - P.minTam * .7 - P.aire;
+      while (true) {
+        var esp = D.esp * tam / D.tam;
+        lineas = (ded ? partir(ded.toUpperCase(), tam, inter, 500, esp, D.ancho) : []).concat(firma ? partir(firma.toUpperCase(), tam, inter, 500, esp, D.ancho) : []);
+        finDed = y0 + (lineas.length - 1) * D.linea * tam / D.tam;
+        if (finDed <= maxAbajo || tam <= D.minTam) break;
+        tam = Math.max(D.minTam, tam - .5);
+      }
+      lineas.forEach(function (l, i) { texto(D.x, y0 + i * D.linea * tam / D.tam, tam, inter, 500, D.esp * tam / D.tam, l); });
+      // 2. «para» y los nombres, abajo a la derecha; la letra baja hasta que su parte de arriba no pase del límite
+      //    (ni se acerque a la dedicatoria si esta es larga)
+      var r = FR ? W - FR - P.margenFranja : W - P.derechaSobria, ancho = r - P.izquierda;
+      var limite = Math.max(P.limite * ky, lineas.length ? finDed + P.aire : 0), fam = "'" + P.letra + "', cursive", nom = ninosPara(s.getAttribute('data-ninos'), L);
+      var t2 = P.tam, ls, lh;
+      while (true) {
+        ls = [T.palabra[L] || T.palabra.es].concat(partir(nom, t2, fam, 400, 0, ancho));
+        lh = t2 * P.linea;
+        if (abajo - (ls.length - 1) * lh - t2 * .7 >= limite || t2 < P.minTam) break;
+        t2 -= P.paso;
+      }
+      var arriba = abajo - (ls.length - 1) * lh;
+      ls.forEach(function (l, i) { if (i === 0) texto(r - t2, arriba, t2, fam, 400, 0, l, 'end'); else texto(r, arriba + i * lh, t2, fam, 400, 0, l, 'end'); });
+      // 3. El logo, centrado en la parte libre de la contraportada (sin la franja)
+      var G = T.logo, lx = (W - FR) / 2, ly = Hv - G.abajo;
+      texto(lx, ly, G.tam, inter, 800, G.esp, 'TALE US', 'middle');
+      texto(lx, ly + G.linea, G.tam, inter, 800, G.esp, 'STORIES', 'middle');
+    });
+  }
+  // Reduce la letra de las dedicatorias de los estampados hasta que quepan en su sitio
+  function ajustarDedicatorias() {
+    if (typeof document === 'undefined') return;
+    document.querySelectorAll('.tus-ded').forEach(function (b) { var p = b.querySelector('p'), t = 7.2; p.style.fontSize = t + 'mm'; while (b.scrollHeight > b.clientHeight + 1 && t > 4) { t -= .2; p.style.fontSize = t.toFixed(1) + 'mm'; } });
+  }
+
+  // Medidas de ejemplo (respuesta de Gelato para la tapa dura de 21\u00d7 28). Las reales se piden a la API con el n\u00ba de p\u00e1ginas.
   var EJEMPLO_TAPA_DURA = {
     wraparoundInsideSize: { width: 468, height: 325, left: 0, top: 0, thickness: 17 },
     wraparoundEdgeSize: { width: 434, height: 291, left: 17, top: 17, thickness: 3 },
@@ -480,6 +642,6 @@
     contentFrontSize: { width: 210, height: 280, left: 217.5, top: 4 }
   };
 
-  window.TUSImprenta = { pagina: pagina, cierre: cierre, encajar: encajar, portada: portada, hoja: hoja, PAG: PAG, SANGRADO: SANGRADO, EJEMPLO_TAPA_DURA: EJEMPLO_TAPA_DURA, EJEMPLO_TAPA_BLANDA: EJEMPLO_TAPA_BLANDA };
+  window.TUSImprenta = { pagina: pagina, cierre: cierre, encajar: encajar, portada: portada, ajustarDedicatorias: ajustarDedicatorias, maquetarTraseras: maquetarTraseras, hoja: hoja, PAG: PAG, SANGRADO: SANGRADO, EJEMPLO_TAPA_DURA: EJEMPLO_TAPA_DURA, EJEMPLO_TAPA_BLANDA: EJEMPLO_TAPA_BLANDA };
 })();
 

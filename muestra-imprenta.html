@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Muestra de imprenta · Tale Us Stories</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Allura&family=Amatic+SC:wght@700&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Dancing+Script&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Allura&family=Amatic+SC:wght@700&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Dancing+Script&family=Inter:wght@500;800&family=Mansalva&display=swap" rel="stylesheet">
 <style>
   body{margin:0;background:#E9E4DC;font-family:system-ui,sans-serif;color:#3D2B1F}
   header{padding:18px 24px;background:#fff;border-bottom:1px solid #ddd;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
@@ -35,11 +35,13 @@
   <label><input type="checkbox" id="guias"> Ver guías</label>
   <label style="flex-basis:100%">Dedicatoria<br><textarea id="dedicatoria" rows="3" maxlength="350" style="width:100%;max-width:640px;font-size:14px">Lucas, Martina: este libro es para que nunca olvidéis de dónde venís. Vuestra madre es la persona más valiente que conozco, y vosotros sois su mayor aventura. Os queremos hasta el infinito.</textarea></label>
   <label>Firma <input id="firma" value="Papá" size="24"></label>
+  <label>Niños (contraportada de Sobria y Foto) <input id="ninos" value="Lucas y Martina" size="24"></label>
+  <label>Foto (portada Foto) <input type="file" id="foto" accept="image/*"></label>
 </header>
 
 <section>
   <h2>Portada abierta (tapa dura): contraportada · lomo · portada, tal como se ve en el libro</h2>
-  <p class="nota">Medidas de Gelato para la tapa dura de 21 × 28 (46,8 × 32,5 cm con lo que se dobla hacia dentro). El lomo exacto se ajustará solo con el número de páginas real. Delante y detrás llevan la misma acuarela; detrás, dentro de la etiqueta, va la dedicatoria que escribe quien regala el libro, con su firma y el logo.</p>
+  <p class="nota">Medidas de Gelato para la tapa dura de 21 × 28 (46,8 × 32,5 cm con lo que se dobla hacia dentro). El lomo exacto se ajustará solo con el número de páginas real. Estampados: delante y detrás llevan la misma acuarela; detrás, dentro de la etiqueta, va la dedicatoria que escribe quien regala el libro, con su firma y el logo. Sobria y Foto: toda la hoja del color de la tapa; detrás, la dedicatoria arriba a la izquierda, «para» y los nombres de los niños abajo a la derecha y el logo abajo en el centro (en Foto, la franja de color cubre el lomo y un poco de cada cara).</p>
   <div id="portada"></div>
   <div class="leyenda"><span><i style="color:#d0021b"></i>Corte / borde del cartón</span><span><i style="color:#00a36c"></i>Bisagras y lomo</span><span><i style="color:#2a7ae2"></i>Zona visible de cada cara</span></div>
 </section>
@@ -50,11 +52,40 @@
   <div class="fila" id="paginas"></div>
 </section>
 
-<script src="portadas.js?v=20261104a"></script>
-<script src="imprenta.js?v=20261018b"></script>
+<script src="portadas.js?v=20261211a"></script>
+<script src="imprenta.js?v=20261211a"></script>
 <script>
   var $ = function (id) { return document.getElementById(id); };
-  TUSPortadas.disenos.forEach(function (d) { var o = document.createElement('option'); o.value = d.n; o.textContent = d.n + ' · ' + d.nombre; $('estilo').appendChild(o); });
+  // Por grupos: Estampados (las retiradas de la web, al final de su grupo), Sobria y Foto
+  [['estampado', 'Estampados'], ['sobria', 'Sobria'], ['foto', 'Foto']].forEach(function (g) {
+    var og = document.createElement('optgroup'); og.label = g[1];
+    TUSPortadas.disenos.filter(function (d) { return d.tipo === g[0]; }).sort(function (a, b) { return (a.oculto ? 1 : 0) - (b.oculto ? 1 : 0) || a.n - b.n; }).forEach(function (d) {
+      var o = document.createElement('option'); o.value = d.n; o.textContent = d.n + ' · ' + d.nombre + (d.oculto ? ' (retirada de la web)' : ''); og.appendChild(o);
+    });
+    $('estilo').appendChild(og);
+  });
+  // Foto de la portada Foto: la que se elija (recortada al hueco y en blanco y negro, como la manda el formulario) o,
+  // si no, un paisaje de prueba dibujado (sin personas)
+  var FOTO = null;
+  var DED_EJEMPLO = {
+    estampado: $('dedicatoria').value,
+    liso: 'Este libro es para que nunca olvidéis de dónde venís. Vuestra madre es la persona más valiente que conozco, y vosotros sois su mayor aventura. Os queremos hasta el infinito.'
+  };
+  function fotoGris(img) {
+    var hu = TUSPortadas.hueco(), r = hu[2] / hu[3], w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, cw = Math.min(w, h * r), ch = cw / r;
+    var c = document.createElement('canvas'); c.width = Math.min(1000, Math.round(cw)); c.height = Math.round(c.width / r);
+    var x = c.getContext('2d'); x.drawImage(img, (w - cw) / 2, (h - ch) / 2, cw, ch, 0, 0, c.width, c.height);
+    var d = x.getImageData(0, 0, c.width, c.height), p = d.data; for (var i = 0; i < p.length; i += 4) { var v = .299 * p[i] + .587 * p[i + 1] + .114 * p[i + 2]; p[i] = p[i + 1] = p[i + 2] = v; }
+    x.putImageData(d, 0, 0); return c.toDataURL('image/jpeg', .9);
+  }
+  function fotoPrueba() {
+    var c = document.createElement('canvas'); c.width = 900; c.height = 1112; var x = c.getContext('2d'), w = 900, h = 1112;
+    var g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#8fb8de'); g.addColorStop(.55, '#f3d9a4'); g.addColorStop(1, '#5d8a4e'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#fff3c4'; x.beginPath(); x.arc(w * .68, h * .3, w * .11, 0, 7); x.fill();
+    x.fillStyle = '#4b6b8a'; x.beginPath(); x.moveTo(0, h * .62); x.lineTo(w * .3, h * .38); x.lineTo(w * .55, h * .6); x.lineTo(w * .8, h * .42); x.lineTo(w, h * .6); x.lineTo(w, h); x.lineTo(0, h); x.fill();
+    return fotoGris(c);
+  }
+  $('foto').addEventListener('change', function () { var f = $('foto').files[0]; if (!f) return; var i = new Image(); i.onload = function () { FOTO = fotoGris(i); URL.revokeObjectURL(i.src); pinta(); }; i.src = URL.createObjectURL(f); });
 
   // recorte (opcional): la parte de la hoja que se ve en el libro terminado {left, top, width, height} en mm
   function lienzo(html, wmm, hmm, anchoPx, guias, recorte) {
@@ -69,8 +100,15 @@
     var o = { nombre: $('nombre').value, diseno: +$('estilo').value };
     var d = TUSPortadas.diseno(o.diseno);
     var dura = $('tapa').value === 'dura', m = dura ? TUSImprenta.EJEMPLO_TAPA_DURA : TUSImprenta.EJEMPLO_TAPA_BLANDA, H = TUSImprenta.hoja(m);
-    o.dedicatoria = $('dedicatoria').value;
+    // Dedicatoria de ejemplo: en Sobria y Foto sin los nombres de los niños (ya salen en grande detrás, con «para»);
+    // si se ha escrito otra, se deja la escrita
+    var ta = $('dedicatoria');
+    if (ta.value === DED_EJEMPLO.estampado && d.liso) ta.value = DED_EJEMPLO.liso;
+    else if (ta.value === DED_EJEMPLO.liso && !d.liso) ta.value = DED_EJEMPLO.estampado;
+    o.dedicatoria = ta.value;
     o.firma = $('firma').value;
+    o.ninos = $('ninos').value;
+    if (d.tipo === 'foto') o.foto = FOTO || (FOTO = fotoPrueba());
     var ancho = Math.min(1100, document.body.clientWidth - 48);
     var visible = dura ? m.wraparoundEdgeSize : { left: m.contentBackSize.left, top: m.contentBackSize.top, width: m.contentFrontSize.left + m.contentFrontSize.width - m.contentBackSize.left, height: m.contentBackSize.height };
     $('portada').innerHTML = lienzo(TUSImprenta.portada(m, o), H.width, H.height, ancho, [
@@ -97,7 +135,7 @@
       lienzo(TUSImprenta.pagina({ diseno: d.n, numero: 1, img: 'img/libro-ilu-1.jpg', titulo: 'Para Lucas y Martina',
         texto: 'Lucas y Martina, esta es la historia de vuestra mamá. Una historia llena de aventuras, de sonrisas enormes y de palabras mágicas como «vamos a por ello». Una historia que empieza en Barcelona y os lleva hasta aquí, hasta este momento, en el que estáis juntos. Porque esta historia también es vuestra historia.' }), P.w, P.h, anchoPag, gp);
   }
-  ['nombre', 'estilo', 'tapa', 'guias', 'hoja', 'dedicatoria', 'firma'].forEach(function (id) { $(id).addEventListener('input', pinta); });
+  ['nombre', 'estilo', 'tapa', 'guias', 'hoja', 'dedicatoria', 'firma', 'ninos'].forEach(function (id) { $(id).addEventListener('input', pinta); });
   window.addEventListener('resize', pinta);
   document.fonts.ready.then(pinta); pinta();
 </script>

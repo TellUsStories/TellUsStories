@@ -89,8 +89,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%234A2C1F'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' font-style='italic' fill='white' text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Primera portada que se ve (diseño 5): se pide enseguida para que el libro salga antes -->
-<link rel="preload" as="image" href="img/portadas/5-fondo.jpg" fetchpriority="high">
+<!-- Primera portada que se ve (diseño 8, Cuadros): se pide enseguida para que el libro salga antes -->
+<link rel="preload" as="image" href="img/portadas/8-fondo.jpg" fetchpriority="high">
 <!-- Ninguna letra frena la página: se pinta con la del sistema y cambia a la buena al llegar (media="print" y al
      cargar pasa a "all"). Primero las del texto; las de las portadas de muestra (Allura, Amatic, PT Serif, Playfair,
      Dancing Script, Cormorant) después. -->
@@ -455,7 +455,7 @@
         <div class="paso-c"><span><b>1</b>¿Quién es para los niños?</span><div class="chips" id="c-rol" role="group" aria-label="Quién es para los niños"></div><label class="yo"><input type="checkbox" id="c-yo"> Es mi propia historia: la cuento yo</label></div>
         <div class="paso-c"><label for="c-nombre"><b>2</b>¿Cómo se llama?</label><input class="campo" id="c-nombre" placeholder="Ej: Carmen" maxlength="14" autocomplete="off"></div>
         <div class="paso-c"><label for="c-ninos"><b>3</b>¿Para qué niños es?</label><input class="campo" id="c-ninos" placeholder="Ej: Mia y Leo" maxlength="40" autocomplete="off"></div>
-        <div class="paso-c"><span><b>4</b>Elige la portada <span class="color-nombre" id="c-estilo-nombre"></span></span><div class="estilos" id="c-estilo" role="group" aria-label="Estilo de portada"></div></div>
+        <div class="paso-c"><span><b>4</b>Elige la portada <span class="color-nombre" id="c-estilo-nombre"></span></span><div id="c-estilo"></div></div>
         <a class="boton" id="c-empezar" href="/formulario-nuevo">Empezar el libro →</a>
         <p class="c-formato" id="c-formato" hidden></p>
       </div>
@@ -605,7 +605,8 @@
 
 <div class="barra"><div><small>Tu libro desde</small><b>43,50 €</b></div><a href="#portada">Crear el libro</a></div>
 
-<script src="portadas.js?v=20261104a"></script>
+<script src="portadas.js?v=20261211a"></script>
+<script src="elegir-portada.js?v=20261211a"></script>
 <script>
   // Las portadas (portadas.js): cada diseño con su color fijo y el nombre escrito en la etiqueta
   function portada(diseno, nombre, calidad) { return '<div class="real">' + TUSPortadas.svg(diseno, nombre, null, { calidad: calidad }) + '</div>'; }
@@ -697,7 +698,7 @@
 
   // La etiqueta tachada cambia como un gif; la portada de la derecha cambia con ella
   (function () {
-    var ROTULOS = [['Mamá', 'Elena', 5], ['Papá', 'Javier', 4], ['Abuela', 'Carmen', 1], ['Abuelo', 'Antonio', 7], ['Tía', 'Laura', 3], ['Tío', 'Dani', 6]];
+    var ROTULOS = [['Mamá', 'Elena', 8], ['Papá', 'Javier', 4], ['Abuela', 'Carmen', 1], ['Abuelo', 'Antonio', 9], ['Tía', 'Laura', 3], ['Tío', 'Dani', 6]];
     var et = document.getElementById('etiqueta'), nm = document.getElementById('nombre-mano'), pila = document.getElementById('pila'), i = 0;
     ROTULOS.forEach(function (r, k) { var d = document.createElement('div'); if (k === 0) d.className = 'on'; d.innerHTML = portada(r[2], r[1]); pila.appendChild(d); });
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -789,17 +790,18 @@
       b.onclick = function () { cfg.rol = r; rolBox.querySelectorAll('button').forEach(function (o) { o.setAttribute('aria-pressed', o === b); }); pinta(); };
       rolBox.appendChild(b);
     });
-    TUSPortadas.disenos.forEach(function (e) {
-      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', e.n === cfg.estilo); b.setAttribute('aria-label', 'Portada ' + e.nombre);
-      b.dataset.n = e.n; b.dataset.nombre = e.nombre;
-      b.onclick = function () { cfg.estilo = e.n; estBox.querySelectorAll('button').forEach(function (o) { o.setAttribute('aria-pressed', o === b); }); pinta(); };
-      estBox.appendChild(b);
+    // Estilo de portada: tres pestañas (Estampados · Sobria · Foto) con elegir-portada.js. En Foto se puede subir una
+    // foto, verla en blanco y negro y encuadrarla en la portada grande; pasa sola al formulario (IndexedDB)
+    var sel = TUSElegir.montar({
+      caja: estBox, modo: 'home', inicial: cfg.estilo, vista: document.getElementById('c-vista'), claseVista: 'real',
+      nombre: function () { return cfg.nombre || 'Carmen'; },
+      genero: function () { return { 'Mamá': 'f', 'Abuela': 'f', 'Tía': 'f', 'Papá': 'm', 'Abuelo': 'm', 'Tío': 'm' }[cfg.rol] || (cfg.nombre ? '' : 'f'); },
+      alCambiar: function (n) { cfg.estilo = n; pinta(); }
     });
     function pinta() {
       var n = cfg.nombre || 'Carmen';
-      document.getElementById('c-vista').innerHTML = portada(cfg.estilo, n);
-      estBox.querySelectorAll('button').forEach(function (b) { b.innerHTML = portada(+b.dataset.n, n, 'mini') + '<span>' + b.dataset.nombre + '</span>'; });
-      document.getElementById('c-estilo-nombre').textContent = '· ' + TUSPortadas.diseno(cfg.estilo).nombre;
+      sel.repinta();
+      document.getElementById('c-estilo-nombre').textContent = '· ' + sel.etiqueta();
       var q = new URLSearchParams({ nombre: cfg.nombre, ninos: cfg.ninos, rol: cfg.rol, portada: cfg.estilo }); if (cfg.yo) q.set('yo', '1'); if (cfg.formato) q.set('formato', cfg.formato);
       var a = document.getElementById('c-empezar');
       a.href = 'formulario-nuevo.html?' + q.toString();

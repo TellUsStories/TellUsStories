@@ -570,6 +570,7 @@
     <div style="font-family:var(--display);font-weight:700;font-size:14px;color:var(--navy);margin:16px 0 6px">O escribe la tuya:</div>
     <textarea id="dedicatoria" maxlength="350" rows="4" spellcheck="true" lang="es" placeholder="Escribe aquí tu propia dedicatoria…"></textarea>
     <div class="ded-cont">Se guarda sola · <span id="dedCont">0</span> / 350</div>
+    <div id="dedNotaPortada" hidden></div>
   </div>
   <div class="field">
     <label>¿Cómo la firmas?</label>
@@ -665,8 +666,9 @@
   <div class="field">
     <label>Elige la portada</label>
     <div class="hint">Puedes cambiarlo más adelante si lo necesitas.</div>
-    <div class="portada-grid" id="portada-grid"></div>
+    <div id="portada-elegir"></div>
     <div class="hint" style="margin-top:12px">Elegida: <b id="portada-nombre">Vichy rosa</b></div>
+    <div id="portadaNota" hidden></div>
   </div>
 
   <div class="field">
@@ -780,7 +782,9 @@
 
 </div>
 
-<script src="portadas.js?v=20261104a"></script>
+<script src="portadas.js?v=20261211a"></script>
+<script src="elegir-portada.js?v=20261211a"></script>
+<script src="formulario-portada.js?v=20261211a"></script>
 <script>
 let cur = 0;
 const TOTAL = 7;
@@ -845,30 +849,18 @@ function setFormato(val, el) {
   if (typeof cur !== 'undefined' && cur === TOTAL) buildReview();   // la tapa se elige en la revisión: el resumen y el importe cambian al momento
 }
 
-// Las portadas se dibujan con el nombre del protagonista (portadas.js); cada una tiene su color fijo
-function pintaPortadas() {
-  var n = (document.getElementById('protName') || {}).value || 'Carmen';
-  document.querySelectorAll('.portada-card').forEach(function(c) {
-    c.querySelector('.pv').innerHTML = TUSPortadas.svg(+c.dataset.portada, n, null, { calidad: 'mini' });
-  });
-}
-(function() {
-  var g = document.getElementById('portada-grid');
-  TUSPortadas.disenos.forEach(function(e) {
-    var d = document.createElement('div'); d.className = 'portada-card' + (e.n === 1 ? ' selected' : ''); d.dataset.portada = e.n;
-    d.innerHTML = '<div class="pv"></div><div class="portada-card-num">' + e.nombre + '</div>';
-    d.onclick = function() { selPortada(d, String(e.n)); };
-    g.appendChild(d);
-  });
-  pintaPortadas();
-  document.getElementById('protName').addEventListener('input', pintaPortadas);
-})();
-
+// Portada: tres pestañas (Estampados · Sobria · Foto) con el nombre del protagonista (elegir-portada.js y
+// formulario-portada.js). En Foto se sube la foto, se ve en blanco y negro y se encuadra; se guarda con el borrador.
+var FP = TUSFormPortada.monta({
+  nombre: function() { return (document.getElementById('protName') || {}).value || 'Carmen'; },
+  genero: function() { return gender === 'f' ? 'f' : 'm'; },   // en catalán: «de la», «del» o «de l’»
+  alCambiar: function(n) { selectedPortada = String(n); if (typeof cur !== 'undefined' && cur === TOTAL) buildReview(); saveDraft(); }
+});
+document.getElementById('protName').addEventListener('input', pintaPortadas);
+function pintaPortadas() { FP.repinta(); }
+// num = número de la portada (1–28); el primer argumento ya no se usa (antes era la tarjeta)
 function selPortada(el, num) {
-  document.querySelectorAll('.portada-card').forEach(function(c) { c.classList.remove('selected'); });
-  el.classList.add('selected');
-  selectedPortada = num;
-  var pn = document.getElementById('portada-nombre'); if (pn) pn.textContent = TUSPortadas.diseno(num).nombre;
+  FP.pon(num); selectedPortada = String(FP.n());
   if (typeof cur !== 'undefined' && cur === TOTAL) buildReview();
 }
 
@@ -1516,6 +1508,7 @@ function fotosRecupera() {
     lista.forEach(function (it) {
       if (!it.v || !it.v.blob) return;
       var file = new File([it.v.blob], it.v.nombre || 'foto.jpg', { type: 'image/jpeg' });
+      if (it.id === 'portada') { FP.recupera(it.v.blob); return; }   // la foto de la portada Foto
       if (/^otra_\d$/.test(it.id)) { otras[+it.id.slice(5)] = file; return; }
       try {
         var inp = it.id === 'fotoCara' ? document.getElementById('fotoCara') : fotosInputPara(it.id);
@@ -1603,6 +1596,7 @@ function saveDraft() {
   if (enviado) return; // tras enviar, un clic en la pantalla final no debe recrear el borrador
   try {
     var d = { gender: gender, narrator: narrator, portada: selectedPortada, formato: formato, validar: validarPers, paso: cur <= TOTAL ? cur : 0, fields: {}, tf: {} };
+    d.portadaFoto = FP.recorte();   // encuadre de la foto de la portada Foto (la foto va en IndexedDB, clave 'portada')
     d.fotos = fotosSubidas().concat(fotosQueFaltan()).filter(function(x, i, a) { return a.indexOf(x) === i; });
     document.querySelectorAll('input[type=text][id],input[type=email][id],select[id],textarea[id]').forEach(function(el) { d.fields[el.id] = el.value; });
     for (var i = 0; i <= 13; i++) {
@@ -1745,7 +1739,7 @@ function loadDraft() {
     if (d.narrator) setNarrator(d.narrator, document.getElementById(d.narrator === 'protagonist' ? 'n1' : 'n2'));
     if (d.formato) setFormato(d.formato, document.getElementById(d.formato === 'blanda' ? 'fb' : 'fd'));
     if (d.validar) setValidar(d.validar);
-    if (d.portada) { var pc = document.querySelector('.portada-card[data-portada="' + d.portada + '"]'); if (pc) selPortada(pc, d.portada); }
+    if (d.portada) selPortada(null, d.portada);
     pintaPortadas();
     if (d.tone) document.querySelectorAll('.tone-opt').forEach(function(o) { if (o.querySelector('.tt').textContent === d.tone) selTone(o); });
     // Volver al paso en el que se quedó (sin saltar a la revisión)
@@ -1824,7 +1818,7 @@ function buildReview() {
   document.getElementById('rv-ded').textContent = ev('dedicatoria') ? '"' + ev('dedicatoria') + '" — ' + ev('dedicatoriaFirma') : '—';
   var envio = [ev('envioNombre'), ev('envioDireccion'), (ev('envioCP') + ' ' + ev('envioCiudad')).trim(), ev('envioProvincia'), ev('envioTelefono')].filter(Boolean).join(' · ');
   document.getElementById('rv-envio').textContent = envio || '—';
-  document.getElementById('rv-portada').textContent = TUSPortadas.diseno(selectedPortada).nombre;
+  document.getElementById('rv-portada').textContent = FP.etiqueta(selectedPortada);
   document.getElementById('rv-formato').textContent = FORMATOS[formato];
   document.getElementById('rv-importe').textContent = PRECIOS[formato] + ' + 5,95 € de envío = ' + TOTALES[formato];
   document.getElementById('rv-pago').style.display = '';
@@ -1861,6 +1855,7 @@ async function submit() {
     return;
   }
   avisaFalta(TOTAL, []);
+  if (!FP.compruebaEnvio()) return;   // Foto sin foto o con una demasiado pequeña
   if (acepto && !acepto.checked) {
     alert('Para enviar tu historia, marca la casilla de aceptar las condiciones y la privacidad.');
     acepto.closest('.sb').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1977,6 +1972,8 @@ async function submit() {
   // Las fotos de las aportaciones van detrás (Make las guarda todas en la carpeta del pedido)
   if (payload.fotos_aportadas && payload.fotos_aportadas.length) payload.fotos_extra = payload.fotos_extra.concat(payload.fotos_aportadas);
   delete payload.fotos_aportadas;
+  // Portada: portadaTipo y, en Foto, foto_portada (base64 JPEG en blanco y negro, ya recortada) y foto_portada_ppp
+  if (!(await FP.anadeAlPedido(payload))) { if (btn) { btn.disabled = false; btn.textContent = 'Ir a pagar ♥'; } return; }
 
   // Primero se paga: la historia se guarda aparte y solo empieza el libro cuando Stripe confirma el pago
   // Mensaje de recuerdo: se crea su enlace privado (si falla, el pedido sigue sin QR y lo vemos en Make)
@@ -2673,6 +2670,7 @@ function aspTexto() {
     // Las fotos: se traen del servidor y se dejan en IndexedDB, de donde el formulario las recupera al recargar
     var ids = (j.d.fotos || []).filter(function (x) { return x !== 'fileInput'; });
     if ((j.d.fotos || []).indexOf('fileInput') >= 0) ids.push('otra_0', 'otra_1', 'otra_2');
+    if (j.d.portadaFoto) ids.push('portada');   // la foto de la portada Foto
     Promise.all(ids.map(function (id) {
       return fetch('/api/recordatorio?accion=foto&t=' + encodeURIComponent(t) + '&id=' + encodeURIComponent(id))
         .then(function (r) { return r.ok ? r.blob() : null; }).catch(function () { return null; })
@@ -2704,7 +2702,7 @@ window.addEventListener('load', aspPinta);   // por si los nombres llegan desde 
   var r = ROL[q.get('rol')];
   if (r) { document.getElementById('bookType').value = r[0]; setGender(r[1], document.getElementById(r[1] === 'm' ? 'gm' : 'gf')); relacionDesdeTipo(); }
   else if (q.get('rol')) { document.getElementById('bookType').value = 'Otra persona'; }
-  var pc = document.querySelector('.portada-card[data-portada="' + q.get('portada') + '"]'); if (pc) selPortada(pc, q.get('portada'));
+  if (q.get('portada')) { selPortada(null, q.get('portada')); if (FP.tipo() === 'foto') FP.traerDeLaWeb(); }
   pintaPortadas();
   if (q.get('yo')) setNarrator('protagonist', document.getElementById('n1'));
   if (q.get('formato') === 'blanda' || q.get('formato') === 'dura') setFormato(q.get('formato'), document.getElementById(q.get('formato') === 'blanda' ? 'fb' : 'fd'));
