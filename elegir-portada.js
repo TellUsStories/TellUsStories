@@ -55,6 +55,7 @@
     '.tep-vista{position:relative;width:200px;max-width:62%;margin:0 auto 10px;border-radius:4px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.2)}' +
     '.tep-vista svg{display:block;width:100%;height:auto}' +
     '.tep-arrastre{position:absolute;cursor:grab;touch-action:none;outline:2px dashed rgba(255,255,255,.0)}.tep-arrastre:hover{outline-color:rgba(255,255,255,.7)}.tep-arrastre.moviendo{cursor:grabbing}' +
+    '.tep-visor{display:none}@media (max-width:1000px){.tep-arrastre.tep-visor{display:block;position:relative;width:64%;max-width:250px;margin:10px auto 0;overflow:hidden;border-radius:6px;box-shadow:0 3px 12px rgba(0,0,0,.22);background:#d9d4cd;outline:none}.tep-visor img{position:absolute;max-width:none;height:auto;pointer-events:none;-webkit-user-select:none;user-select:none}}' +
     '.tep-up{all:unset;box-sizing:border-box;display:block;width:100%;max-width:520px;border:2px dashed #C9BDAE;border-radius:12px;padding:12px;text-align:center;font:400 13px/1.45 var(--texto,Georgia,serif);color:#6F5A4C;background:#fff;cursor:pointer;margin:0 0 12px}' +
     '.tep-up b{display:block;font:700 14px var(--display,"Bricolage Grotesque",system-ui,sans-serif);color:#4A2C1F}' +
     '.tep-hint{font-size:12.5px;line-height:1.45;color:#6F5A4C;text-align:center;margin:0 0 10px}' +
@@ -218,7 +219,10 @@
         if (!foto) {
           h += '<button type="button" class="tep-up" data-a="subir"><b>📷 ' + esc(modo === 'home' ? T.homeSubir : T.subir) + '</b>' + esc(modo === 'home' ? T.homeSubirSub : T.subirSub) + '</button>';
         } else {
+          var huV = P.hueco();
           h += '<div class="tep-encuadre"><b>✥ ' + esc(T.encuadra) + '</b>' +
+            // En el móvil: la foto en grande para moverla con el dedo (en el ordenador no se ve)
+            '<div class="tep-arrastre tep-visor" style="aspect-ratio:' + huV[2] + '/' + huV[3] + '"><img src="' + foto.src + '" alt="" draggable="false" style="' + visorEstilo() + '"></div>' +
             '<div class="tep-zoom"><span>' + esc(T.acercar) + '</span><button type="button" data-a="menos" aria-label="' + esc(T.acercar) + ' −">−</button><input type="range" min="1" max="4" step="0.01" value="' + (foto.z || 1) + '" aria-label="' + esc(T.acercar) + '"><button type="button" data-a="mas" aria-label="' + esc(T.acercar) + ' +">+</button></div></div>';
           h += '<p class="tep-hint">' + (modo === 'home' ? esc(T.lista) + ' · ' : '') + '<button type="button" data-a="subir">' + esc(T.cambiar) + '</button><button type="button" data-a="quitar">' + esc(T.quitar) + '</button></p>';
           h += '<div class="tep-calidad"></div>';
@@ -243,7 +247,13 @@
         im.setAttribute('x', (hu[0] - e.x * e.s).toFixed(2)); im.setAttribute('y', (hu[1] - e.y * e.s).toFixed(2));
         im.setAttribute('width', (foto.w * e.s).toFixed(2)); im.setAttribute('height', (foto.h * e.s).toFixed(2));
       });
+      [].slice.call(caja.querySelectorAll('.tep-visor img')).forEach(function (im) { im.setAttribute('style', visorEstilo()); });
       pintaCalidad();
+    }
+    // Dónde va la foto dentro del visor del móvil (en % del hueco)
+    function visorEstilo() {
+      var e = P.encuadre(foto), hu = P.hueco();
+      return 'left:' + (-e.x * e.s / hu[2] * 100).toFixed(3) + '%;top:' + (-e.y * e.s / hu[3] * 100).toFixed(3) + '%;width:' + (foto.w * e.s / hu[2] * 100).toFixed(3) + '%';
     }
     function cambia() { if (op.alCambiar) op.alCambiar(n); }
     function fotoCambia() { if (op.alFoto) op.alFoto(foto); if (modo === 'home') guardaWeb(foto); cambia(); }
@@ -293,7 +303,7 @@
       dedos[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
       if (Object.keys(dedos).length >= 2) { pelliz = { d: distDedos(), z: foto.z || 1 }; arr = null; return; }
       try { a.setPointerCapture(ev.pointerId); } catch (e) {}
-      arr = { a: a, x: ev.clientX, y: ev.clientY, fx: foto.x, fy: foto.y, px: cont.getBoundingClientRect().width / P.W };
+      arr = { a: a, x: ev.clientX, y: ev.clientY, fx: foto.x, fy: foto.y, px: a.classList.contains('tep-visor') ? a.getBoundingClientRect().width / P.hueco()[2] : cont.getBoundingClientRect().width / P.W };
     });
     document.addEventListener('pointermove', function (ev) {
       if (dedos[ev.pointerId]) { dedos[ev.pointerId] = { x: ev.clientX, y: ev.clientY }; if (pelliz && foto) { var d = distDedos(); if (d && pelliz.d) ponZoom(pelliz.z * d / pelliz.d); return; } }
