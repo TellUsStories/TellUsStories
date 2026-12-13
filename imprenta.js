@@ -476,14 +476,14 @@
         '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center">' +
           '<p style="font-family:\'Cormorant Garamond\',serif;font-style:italic;font-size:7.2mm;line-height:1.4;color:' + d.titulo + ';margin:0;white-space:pre-line">' + esc(ded) + '</p>' +
           '<div style="width:14mm;height:.3mm;background:' + d.titulo + ';opacity:.5;margin:3.5mm 0 2.5mm"></div>' +
-          (o.firma ? '<div style="font-family:\'Dancing Script\',cursive;font-size:6.5mm;line-height:1.2;color:' + d.titulo + '">' + esc(o.firma) + '</div>' : '') +
+          (o.firma ? '<div class="tus-firma" style="font-family:\'Dancing Script\',cursive;font-size:6.5mm;line-height:1.2;white-space:nowrap;color:' + d.titulo + '">' + esc(o.firma) + '</div>' : '') +
         '</div>' +
         '<div style="flex:none;margin-top:3mm">' + logo + '</div>' +
       '</div>';
     var tras = cara(B, 0, S.left - ext, TUSPortadas.svg(d.n, '', null, { sinImagen: true, sinTexto: true, espejo: espejoTras }), espejoTras) + texto;
 
     // Si la dedicatoria es larga, la letra se reduce hasta que todo quepa en la etiqueta (hcti ejecuta el script)
-    var ajuste = '<script>(function(){var c=document.querySelectorAll(".tus-ded");c.forEach(function(b){var p=b.querySelector("p"),t=7.2;while(b.scrollHeight>b.clientHeight+1&&t>4){t-=.2;p.style.fontSize=t.toFixed(1)+"mm";}});})();<\/script>';
+    var ajuste = '<script>(function(){var c=document.querySelectorAll(".tus-ded");c.forEach(function(b){var f=b.querySelector(".tus-firma");if(f){var s=6.5,w=f.parentElement.clientWidth;while(f.scrollWidth>w+1&&s>4){s-=.1;f.style.fontSize=s.toFixed(1)+"mm";}}var p=b.querySelector("p"),t=7.2;while(b.scrollHeight>b.clientHeight+1&&t>4){t-=.2;p.style.fontSize=t.toFixed(1)+"mm";}});})();<\/script>';
 
     return '<style>.tus-portada-abierta svg{display:block;width:100%;height:100%}</style>' +
       '<div class="tus-portada-abierta" style="position:relative;overflow:hidden;width:' + H.width + 'mm;height:' + H.height + 'mm;background:' + d.papel + '">' + tras + del + lomo + '</div>' + ajuste;
@@ -619,7 +619,7 @@
   // Reduce la letra de las dedicatorias de los estampados hasta que quepan en su sitio
   function ajustarDedicatorias() {
     if (typeof document === 'undefined') return;
-    document.querySelectorAll('.tus-ded').forEach(function (b) { var p = b.querySelector('p'), t = 7.2; p.style.fontSize = t + 'mm'; while (b.scrollHeight > b.clientHeight + 1 && t > 4) { t -= .2; p.style.fontSize = t.toFixed(1) + 'mm'; } });
+    document.querySelectorAll('.tus-ded').forEach(function (b) { var f = b.querySelector('.tus-firma'); if (f) { var s = 6.5, w = f.parentElement.clientWidth; f.style.fontSize = s + 'mm'; while (f.scrollWidth > w + 1 && s > 4) { s -= .1; f.style.fontSize = s.toFixed(1) + 'mm'; } } var p = b.querySelector('p'), t = 7.2; p.style.fontSize = t + 'mm'; while (b.scrollHeight > b.clientHeight + 1 && t > 4) { t -= .2; p.style.fontSize = t.toFixed(1) + 'mm'; } });
   }
 
   // Medidas de ejemplo (respuesta de Gelato para la tapa dura de 21\u00d7 28). Las reales se piden a la API con el n\u00ba de p\u00e1ginas.
