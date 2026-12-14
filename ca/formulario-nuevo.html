@@ -2391,7 +2391,7 @@ function aspTarjeta(d, titulo, quitar, conNombre, nino) {
 
 // Con foto también preguntamos el color de ojos y de pelo: en las fotos no siempre se ven bien
 // (pasó con el primer pedido: salió con los ojos y el pelo de otro color). Del protagonista, además, el pelo de joven.
-var ASP_COL_OBLIG = ['pelo', 'ojos'];
+var ASP_COL_OBLIG = []; // 14/12 Cris: con foto, pelo y ojos son opcionales
 function aspColores(d, conJoven, nino) {
   var c = document.createElement('div'); c.className = 'asp-col';
   var grupos = [ASP_GRUPOS[0], ASP_GRUPOS[3]];
