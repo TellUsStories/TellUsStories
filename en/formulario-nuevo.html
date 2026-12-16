@@ -418,7 +418,7 @@
 
   </div>
   <div class="parteB">
-  <div class="hint" style="margin-bottom:14px">To draw each person the same on every page (as a baby, as a child, as a young adult and today): <b>upload a photo</b> of their face, in good light and looking at the camera, and mark their hair and eye colour. If you don’t have a photo, tap <b>“No photo”</b> and describe them with the buttons. Photos are only used for the illustrations.</div>
+  <div class="hint" style="margin-bottom:14px">To draw each person the same on every page (as a baby, as a child, as a young adult and today): <b>upload a photo</b> of their face, in good light and looking at the camera. If you don’t have a photo, tap <b>“No photo”</b> and describe them with the buttons. Photos are only used for the illustrations.</div>
   <div id="aspCards"></div>
   <input type="file" id="fotoCara" accept="image/*" style="display:none" onchange="aspRecortar(this)">
   <input type="file" id="fotoNinos" accept="image/*" style="display:none" onchange="aspGrupo(this)">
@@ -2375,7 +2375,7 @@ function aspColores(d, conJoven, nino) {
   var c = document.createElement('div'); c.className = 'asp-col';
   var grupos = [ASP_GRUPOS[0], ASP_GRUPOS[3]];
   if (conJoven) grupos.push({ k: 'joven', t: 'Hair when younger (if different)', o: ['Rubio', 'Castaño claro', 'Castaño oscuro', 'Moreno', 'Pelirrojo'] });
-  var h = '<div class="asp-gl" style="margin:10px 0 6px;color:var(--navy)">To get the colours right (they don’t always show clearly in photos):</div>';
+  var h = '<div class="asp-gl" style="margin:10px 0 6px;color:var(--navy)">Optional: to get the colours right (they don’t always show clearly in photos):</div>';
   grupos.forEach(function(gr) {
     h += '<div class="asp-g" data-k="' + gr.k + '"><div class="asp-gl">' + gr.t + '</div><div class="chips">' +
       aspOps(gr, nino).map(aspChip).join('') + '</div></div>';
