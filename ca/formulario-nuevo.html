@@ -418,7 +418,7 @@
 
   </div>
   <div class="parteB">
-  <div class="hint" style="margin-bottom:14px">Per dibuixar cada persona igual a totes les pàgines (de nadó, de nen/a, de jove i avui): <b>puja una foto</b> de la seva cara, amb bona llum i mirant a càmera, i marca el color dels cabells i dels ulls. Si no tens foto, toca <b>"No tinc foto"</b> i descriu-la amb els botons. Les fotos només es fan servir per dibuixar.</div>
+  <div class="hint" style="margin-bottom:14px">Per dibuixar cada persona igual a totes les pàgines (de nadó, de nen/a, de jove i avui): <b>puja una foto</b> de la seva cara, amb bona llum i mirant a càmera. Si no tens foto, toca <b>"No tinc foto"</b> i descriu-la amb els botons. Les fotos només es fan servir per dibuixar.</div>
   <div id="aspCards"></div>
   <input type="file" id="fotoCara" accept="image/*" style="display:none" onchange="aspRecortar(this)">
   <input type="file" id="fotoNinos" accept="image/*" style="display:none" onchange="aspGrupo(this)">
@@ -2396,7 +2396,7 @@ function aspColores(d, conJoven, nino) {
   var c = document.createElement('div'); c.className = 'asp-col';
   var grupos = [ASP_GRUPOS[0], ASP_GRUPOS[3]];
   if (conJoven) grupos.push({ k: 'joven', t: 'Cabell de jove (si era diferent)', o: ['Rubio', 'Castaño claro', 'Castaño oscuro', 'Moreno', 'Pelirrojo'] });
-  var h = '<div class="asp-gl" style="margin:10px 0 6px;color:var(--navy)">Per encertar els colors (a les fotos de vegades no es veuen bé):</div>';
+  var h = '<div class="asp-gl" style="margin:10px 0 6px;color:var(--navy)">Opcional: per encertar els colors (a les fotos de vegades no es veuen bé):</div>';
   grupos.forEach(function(gr) {
     h += '<div class="asp-g" data-k="' + gr.k + '"><div class="asp-gl">' + gr.t + '</div><div class="chips">' +
       aspOps(gr, nino).map(aspChip).join('') + '</div></div>';
