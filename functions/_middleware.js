@@ -12,13 +12,20 @@ const MEDICION = `<script src="/medicion.js?v=20261204a" defer></script>`;
 // Las páginas en catalán viven en /ca/ y también llevan medición; si alguna vez hubiera una privada en /ca/, tampoco
 const PRIVADAS = /^\/((ca|en)\/)?(editor|personajes|pedidos|muestra-imprenta|prueba-paginas|mis-personajes|aportar)/;
 
+// 16/12: al buscar «tale us stories», Google enseña la versión inglesa también en España. Quien llega a /en/ desde un
+// buscador con el navegador en español o catalán pasa a la misma página en su idioma (la de su etiqueta hreflang).
+// No afecta a los robots, ni a quien ya eligió idioma en el menú, ni a quien tiene un formulario a medias.
+// Va DESPUÉS de ORIGEN para no perder de dónde llega la visita.
+const IDIOMA = `<script>try{(function(){var n=navigator,l=((n.languages&&n.languages[0])||n.language||'').slice(0,2).toLowerCase(),h='';if(l!=='es'&&l!=='ca')return;try{h=document.referrer?new URL(document.referrer).hostname:''}catch(e){}if(!/(^|\\.)(google|bing|duckduckgo|yahoo|ecosia|qwant|brave)\\./.test(h+'.'))return;if(/bot|crawl|spider|inspection|lighthouse/i.test(n.userAgent))return;if(localStorage.getItem('tus_idioma')||localStorage.getItem('tus_borrador_v2')||/[?&]b=/.test(location.search))return;var a=document.querySelector('link[rel="alternate"][hreflang="'+l+'"]');if(!a)return;var u=new URL(a.href);if(u.hostname!==location.hostname||u.pathname===location.pathname)return;location.replace(u.pathname+location.search+location.hash)})()}catch(e){}</script>`;
+
 export async function onRequest(context) {
   const res = await context.next();
   try {
     if (!(res.headers.get('content-type') || '').includes('text/html')) return res;
     const ruta = new URL(context.request.url).pathname;
     const extra = PRIVADAS.test(ruta) ? '' : MEDICION;
-    return new HTMLRewriter().on('head', { element(e) { e.append(ORIGEN + MOVIL320 + extra, { html: true }); } }).transform(res);
+    const idioma = /^\/en(\/|$)/.test(ruta) && !PRIVADAS.test(ruta) ? IDIOMA : '';
+    return new HTMLRewriter().on('head', { element(e) { e.append(ORIGEN + idioma + MOVIL320 + extra, { html: true }); } }).transform(res);
   } catch (e) {
     return res;
   }
