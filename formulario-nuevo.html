@@ -264,14 +264,15 @@
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;border-radius:12px}
   .chips.falta{box-shadow:0 0 0 3px rgba(192,57,43,.25);}
   .chip{border:1.5px solid var(--border);background:var(--white);border-radius:100px;padding:10px 16px;font-family:var(--texto);font-size:15px;color:var(--navy);cursor:pointer}
-  .chip.on{border-color:var(--coral);background:var(--coral-l);font-weight:700}
+  .chip.on{border-color:var(--coral);background:var(--coral-l);color:var(--navy);font-weight:700}
   .guardado{font-size:12px;color:var(--muted);text-align:center;margin-top:14px;line-height:1.5}
   .aviso-falta{background:#FBEAE7;border:1.5px solid #C0392B;border-radius:12px;padding:12px 16px;margin:6px 0 16px;font-size:14px;line-height:1.5;color:var(--navy)}
   .aviso-falta b{display:block;margin-bottom:4px}
   .aviso-falta ul{margin:0;padding-left:18px}
   .ultimos .field{margin-top:14px}
   .ultimos .portada-grid{grid-template-columns:repeat(4,1fr)}
-  #s1[data-parte="a"] .parteB,#s1[data-parte="b"] .parteA{display:none}
+  #chipsIdioma .chip{font-family:var(--display);font-weight:700;letter-spacing:.5px;min-width:76px}#chipsIdioma .chip.on{background:var(--navy);border-color:var(--navy);color:var(--cream)}
+#s6[data-parte="a"] .parteB,#s6[data-parte="b"] .parteA{display:none}
   .puerta{grid-template-columns:auto 1fr}
   .puerta-fotos{display:flex;gap:6px}
   .puerta-fotos img{width:70px}
@@ -363,35 +364,15 @@
   </div>
   <p class="guardado">Se guarda solo en este móvil: puedes dejarlo y seguir otro día.<br>¿Alguien más tiene recuerdos (hermanos, abuelos, amigos)? Más adelante podrás pasarles un enlace para que añadan los suyos desde su móvil.</p>
 </div>
-<div class="screen" id="s1" data-parte="a">
-  <div class="sh parteA">
+<div class="screen" id="s1">
+  <div class="sh">
     <div class="sh-chapter">Los personajes</div>
     <h2 class="sh-title" data-yo="¿Quién es quién<br>en tu historia?">¿Quién es quién<br>en la historia de <span class="G-name"></span>?</h2>
     <p class="sh-sub">Los niños del libro y un poco sobre <span class="G-name"></span>.</p>
   </div>
-  <div class="sh parteB">
-    <div class="sh-chapter">Los personajes</div>
-    <h2 class="sh-title">¿Cómo son?<br>Así los dibujaremos.</h2>
-    <p class="sh-sub">Para que se parezcan en todas las páginas, de pequeños y de mayores.</p>
-  </div>
   <div class="perm" id="permBanner">Tu navegador necesita acceso al micrófono. Si prefieres, usa los campos de texto.</div>
 
   <div class="parteA">
-  <div class="field">
-    <label>¿Cómo se cuenta la historia?</label>
-    <div class="gender-grid">
-      <div class="gender-opt" id="n1" onclick="setNarrator('protagonist',this)">
-        <div class="gender-emoji">📖</div>
-        <div class="gender-title"><span class="G-name"></span>, en primera persona</div>
-        <div class="gender-desc">"Cuando yo era pequeñ<span class="G-oa"></span>…"</div>
-      </div>
-      <div class="gender-opt selected" id="n2" onclick="setNarrator('other',this)">
-        <div class="gender-emoji">👨‍👩‍👧</div>
-        <div class="gender-title">Un narrador, a los niños</div>
-        <div class="gender-desc">"Antes de ser <span class="G-vuestra"></span>…"</div>
-      </div>
-    </div>
-  </div>
   <div class="field">
     <label>Los niños del libro</label>
     <div class="hint">El nombre de cada niño y la edad que tiene hoy. Si es un bebé, en meses (por ejemplo: 8 meses).</div>
@@ -422,21 +403,6 @@
   <div class="hint" style="margin:-8px 0 18px" data-yo="Tu profesión y tus aficiones aparecerán como detalles en los dibujos.">Su profesión y sus aficiones aparecerán como detalles en los dibujos.</div>
 
   </div>
-  <div class="parteB">
-  <div class="hint" style="margin-bottom:14px">Para dibujar a cada persona igual en todas las páginas (de bebé, de niño/a, de joven y hoy): <b>sube una foto</b> de su cara, con buena luz y mirando a cámara. Si no tienes foto, toca <b>"No tengo foto"</b> y descríbela con los botones. Las fotos solo se usan para dibujar.</div>
-  <div id="aspCards"></div>
-  <input type="file" id="fotoCara" accept="image/*" style="display:none" onchange="aspRecortar(this)">
-  <input type="file" id="fotoNinos" accept="image/*" style="display:none" onchange="aspGrupo(this)">
-  <div class="hint" style="margin-bottom:6px" data-yo="¿Salen más personas en la historia (tu pareja, tus padres, un amigo…)? Añádelas para que también se parezcan:">¿Salen más personas en la historia (su pareja, sus padres, un amigo…)? Añádelas para que también se parezcan:</div>
-  <div class="asp-add">
-    <button type="button" onclick="aspAdd('pareja')" data-yo="+ Tu pareja">+ Su pareja</button>
-    <button type="button" onclick="aspAdd('madre')" data-yo="+ Tu madre">+ Su madre</button>
-    <button type="button" onclick="aspAdd('padre')" data-yo="+ Tu padre">+ Su padre</button>
-    <button type="button" onclick="aspAdd('hermano')">+ Un hermano/a</button>
-    <button type="button" onclick="aspAdd('otra')">+ Otra persona</button>
-  </div>
-  <div class="hint" style="margin:14px 0 6px;background:var(--coral-l);border-radius:12px;padding:12px 14px;color:var(--navy)"><b>Un consejo:</b> con foto es como más se parecen. Sin foto, descríbelos con los botones; quien no tenga ni foto ni descripción saldrá dibujado a nuestro aire.</div>
-  </div>
   <input type="text" id="aspectoFamilia" style="display:none">
   <input type="text" id="iaDatos" style="display:none">
   <!-- Formulario colaborativo: enlace secreto para que otras personas aporten recuerdos, y las que se dejan fuera -->
@@ -444,8 +410,8 @@
   <input type="text" id="aportaFuera" style="display:none">
   <div id="aspInputs" style="display:none"></div>
   <div class="nav">
-    <button class="btn-back" onclick="s1Atras()">← Atrás</button>
-    <button class="btn-next" onclick="s1Siguiente()">Siguiente →</button>
+    <button class="btn-back" onclick="go(0)">← Atrás</button>
+    <button class="btn-next" onclick="go(2)">Siguiente →</button>
   </div>
 </div>
 
@@ -537,12 +503,18 @@
   </div>
 </div>
 
-<div class="screen" id="s6">
-  <div class="sh">
+<div class="screen" id="s6" data-parte="a">
+  <div class="sh parteA">
     <div class="sh-chapter">El final del libro</div>
     <h2 class="sh-title" data-yo="Lo que te gustaría<br>que supieran.">Lo que querría<br>que supieran.</h2>
     <p class="sh-sub">El cierre del libro, la dedicatoria y a dónde lo enviamos.</p>
   </div>
+  <div class="sh parteB">
+    <div class="sh-chapter">Los personajes</div>
+    <h2 class="sh-title">¿Cómo son?<br>Así los dibujaremos.</h2>
+    <p class="sh-sub">Para que se parezcan en todas las páginas, de pequeños y de mayores.</p>
+  </div>
+  <div class="parteA">
   <div class="vc" id="vc8">
     <div class="vc-q" data-yo="¿Qué te gustaría que los niños supieran cuando sean mayores?">¿Qué crees que <span class="G-name"></span> querría que los niños supieran cuando sean mayores?</div>
     <div class="vc-h">Un valor, un consejo, lo que está en cada cosa que hace.</div>
@@ -611,24 +583,6 @@
   </div>
   </details>
 
-  <!-- El cliente decide si quiere ver los personajes antes de dibujar el libro (por defecto, sorpresa) -->
-  <div class="field">
-    <label>¿Quieres ver a los personajes antes de que dibujemos el libro?</label>
-    <div class="gender-grid">
-      <div class="gender-opt selected" id="vpNo" onclick="setValidar('no',this)">
-        <div class="gender-emoji">🎁</div>
-        <div class="gender-title">No, que sea sorpresa</div>
-        <div class="gender-desc">Nosotros nos encargamos de que se parezcan</div>
-      </div>
-      <div class="gender-opt" id="vpSi" onclick="setValidar('si',this)">
-        <div class="gender-emoji">👀</div>
-        <div class="gender-title">Sí, quiero verlos</div>
-        <div class="gender-desc">Te los enviamos por email (mira también en spam o promociones) y tienes 24 h para darnos el OK. Si no nos dices nada, seguimos adelante con el libro.</div>
-      </div>
-    </div>
-    <div class="hint" style="margin-top:8px">Si tienes dudas con las fotos, mejor elige verlos.</div>
-  </div>
-
   <!-- Mensaje de recuerdo: nota de voz o vídeo por QR en la página de Fin (gratis, 1/12/2026) -->
   <div class="field" id="recuerdoBox" style="background:#FBEFEA;border:1.5px solid #E3B7AC;border-radius:16px;padding:18px 18px 16px;margin:22px 0">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><span style="font-size:22px" aria-hidden="true">🎙️</span><span style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:18px;line-height:1.3;color:#3b2a20">Un mensaje vuestro escondido en el libro</span><span style="background:#B65749;color:#fff;font-size:11px;font-weight:700;letter-spacing:.08em;padding:3px 8px;border-radius:20px">GRATIS</span></div>
@@ -648,9 +602,43 @@
     <div class="field"><label>Ciudad</label><input type="text" id="envioCiudad" name="ship-city" autocomplete="shipping address-level2" placeholder="Ej: Barcelona"></div>
   </div>
   <div class="field"><label>Provincia</label><input type="text" id="envioProvincia" name="ship-state" autocomplete="shipping address-level1" placeholder="Ej: Barcelona"></div>
+  </div>
+  <!-- ¿Cómo son?: al final, cuando ya han contado la historia (Cris, 16/12) -->
+  <div class="parteB">
+  <div class="hint" style="margin-bottom:14px">Para dibujar a cada persona igual en todas las páginas (de bebé, de niño/a, de joven y hoy): <b>sube una foto</b> de su cara, con buena luz y mirando a cámara. Si no tienes foto, toca <b>"No tengo foto"</b> y descríbela con los botones. Las fotos solo se usan para dibujar.</div>
+  <div id="aspCards"></div>
+  <input type="file" id="fotoCara" accept="image/*" style="display:none" onchange="aspRecortar(this)">
+  <input type="file" id="fotoNinos" accept="image/*" style="display:none" onchange="aspGrupo(this)">
+  <div class="hint" style="margin-bottom:6px" data-yo="¿Salen más personas en la historia (tu pareja, tus padres, un amigo…)? Añádelas para que también se parezcan:">¿Salen más personas en la historia (su pareja, sus padres, un amigo…)? Añádelas para que también se parezcan:</div>
+  <div class="asp-add">
+    <button type="button" onclick="aspAdd('pareja')" data-yo="+ Tu pareja">+ Su pareja</button>
+    <button type="button" onclick="aspAdd('madre')" data-yo="+ Tu madre">+ Su madre</button>
+    <button type="button" onclick="aspAdd('padre')" data-yo="+ Tu padre">+ Su padre</button>
+    <button type="button" onclick="aspAdd('hermano')">+ Un hermano/a</button>
+    <button type="button" onclick="aspAdd('otra')">+ Otra persona</button>
+  </div>
+  <div class="hint" style="margin:14px 0 6px;background:var(--coral-l);border-radius:12px;padding:12px 14px;color:var(--navy)"><b>Un consejo:</b> con foto es como más se parecen. Sin foto, descríbelos con los botones; quien no tenga ni foto ni descripción saldrá dibujado a nuestro aire.</div>
+  <!-- El cliente decide si quiere ver los personajes antes de dibujar el libro (por defecto, sorpresa) -->
+  <div class="field" style="margin-top:26px">
+    <label>¿Quieres ver a los personajes antes de que dibujemos el libro?</label>
+    <div class="gender-grid">
+      <div class="gender-opt selected" id="vpNo" onclick="setValidar('no',this)">
+        <div class="gender-emoji">🎁</div>
+        <div class="gender-title">No, que sea sorpresa</div>
+        <div class="gender-desc">Nosotros nos encargamos de que se parezcan</div>
+      </div>
+      <div class="gender-opt" id="vpSi" onclick="setValidar('si',this)">
+        <div class="gender-emoji">👀</div>
+        <div class="gender-title">Sí, quiero verlos</div>
+        <div class="gender-desc">Te los enviamos por email (mira también en spam o promociones) y tienes 24 h para darnos el OK. Si no nos dices nada, seguimos adelante con el libro.</div>
+      </div>
+    </div>
+    <div class="hint" style="margin-top:8px">Si tienes dudas con las fotos, mejor elige verlos.</div>
+  </div>
+  </div>
   <div class="nav">
-    <button class="btn-back" onclick="go(5)">← Atrás</button>
-    <button class="btn-next" onclick="go(7)">Revisar todo →</button>
+    <button class="btn-back" onclick="s6Atras()">← Atrás</button>
+    <button class="btn-next" onclick="go(7)">Siguiente →</button>
   </div>
 </div>
 
@@ -690,11 +678,6 @@
       <label>Quién hace el encargo</label>
       <input type="text" id="orderer" placeholder="Ej: Javier, su marido">
     </div>
-    <div class="field">
-      <label>Tu teléfono</label>
-      <div class="hint">Hemos puesto el de la entrega: cámbialo si el tuyo es otro.</div>
-      <input type="text" id="clienteTelefono" name="tel" autocomplete="tel" inputmode="tel" placeholder="Por si necesitamos contactarte">
-    </div>
   </div>
   <div class="sb">
     <h3>Datos del pedido</h3>
@@ -722,9 +705,12 @@
     <div class="sr"><span class="sk">Forma de pago</span><span class="sv">Tarjeta, pago seguro con Stripe. Es el último paso: tu historia nos llega en cuanto pagas.</span></div>
   </div>
   <div class="sb">
-    <h3>¿Hay algo más que quieras que tengamos en cuenta?</h3>
-    <p style="font-size:13px;line-height:1.6;color:var(--muted);margin:0 0 10px;">Cualquier cosa que nos ayude a hacer el libro como lo imaginas. Por ejemplo: que lo escribamos en catalán o en inglés, que algo de lo que nos has contado no salga, o algo que quieras añadir o a lo que quieras dar más importancia.</p>
-    <textarea id="tenerEnCuenta" rows="3" placeholder="Escríbelo aquí (opcional)" style="width:100%;box-sizing:border-box;min-height:96px;border:1.5px solid var(--border);border-radius:12px;padding:11px 14px;font-size:15px;line-height:1.5;font-family:inherit;color:var(--navy);background:#fff;resize:vertical;"></textarea>
+    <h3>Idioma del libro</h3>
+    <div class="chips" id="chipsIdioma" role="group" aria-label="Idioma del libro">
+      <button type="button" class="chip" data-l="es" onclick="setIdiomaLibro('es')">ESP</button>
+      <button type="button" class="chip" data-l="ca" onclick="setIdiomaLibro('ca')">CAT</button>
+      <button type="button" class="chip" data-l="en" onclick="setIdiomaLibro('en')">ENG</button>
+    </div>
   </div>
   <details class="sb codigo-plegado" style="padding-top:14px;padding-bottom:14px">
     <summary style="font-size:14px;cursor:pointer;color:var(--muted)">¿Tienes un código de descuento?</summary>
@@ -834,6 +820,13 @@ function copiaPago(id, b) {
 }
 
 // ¿Ver los personajes antes de dibujar? 'no' = sorpresa (por defecto) · 'si' = se los enviamos para que den el OK (24 h)
+// Idioma del libro (16/12): si no tocan nada, el del formulario; decide el texto, la portada, el lomo y la página de Fin
+var IDIOMA_FORM = 'es', idiomaLibro = '';
+function setIdiomaLibro(v) {
+  if (/^(es|ca|en)$/.test(v || '')) idiomaLibro = v;
+  document.querySelectorAll('#chipsIdioma .chip').forEach(function(b) { var si = b.dataset.l === (idiomaLibro || IDIOMA_FORM); b.classList.toggle('on', si); b.setAttribute('aria-pressed', si ? 'true' : 'false'); });
+  saveDraft();
+}
 var validarPers = 'no';
 function setValidar(v, el) {
   validarPers = v === 'si' ? 'si' : 'no';
@@ -867,7 +860,7 @@ function selPortada(el, num) {
 function setNarrator(val, el) {
   narrator = val;
   document.querySelectorAll('#n1,#n2').forEach(function(o) { o.classList.remove('selected'); });
-  el.classList.add('selected');
+  if (el) el.classList.add('selected');
   if (typeof updateAll === 'function') updateAll();
 }
 
@@ -973,20 +966,15 @@ document.addEventListener('click', function(e) {
   document.getElementById('chipsTipo').classList.remove('falta');
   tipoElegido(); saveDraft();
 });
-// Paso 2 en dos partes (16/11): primero los datos, luego «¿Cómo son?» (fotos y botones)
-function s1Siguiente() {
-  var s = document.getElementById('s1');
-  if (s.dataset.parte !== 'b') {
-    var falta = validarPantalla(1); avisaFalta(1, falta);
-    if (falta.length) { var p = s.querySelector('.falta'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-    s.dataset.parte = 'b'; aspPinta(); window.scrollTo({ top: 0, behavior: 'smooth' }); return;
-  }
-  go(2);
+// La pantalla del final va en dos partes (16/12): primero el cierre, la dedicatoria y el envío; luego «¿Cómo son?» (fotos y botones)
+function s6Parte(p) {
+  var s = document.getElementById('s6'); s.dataset.parte = p;
+  s.querySelector('.nav .btn-next').textContent = p === 'b' ? 'Revisar todo →' : 'Siguiente →';
+  avisaFalta(6, []); aspPinta();
 }
-function s1Atras() {
-  var s = document.getElementById('s1');
-  if (s.dataset.parte === 'b') { s.dataset.parte = 'a'; avisaFalta(1, []); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-  go(0);
+function s6Atras() {
+  if (document.getElementById('s6').dataset.parte === 'b') { s6Parte('a'); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  go(5);
 }
 // Avisos de «te falta…» dentro de la pantalla, no en una ventana
 function avisaFalta(n, falta) {
@@ -1044,7 +1032,7 @@ function validarPantalla(n) {
   if (cpEl && cpEl.offsetParent && cpEl.value.trim() && !/^(0[1-9]|[1-4]\d|5[0-2])\d{3}$/.test(cpEl.value.trim())) marcaFalta(cpEl, falta, 'un código postal válido (5 cifras)');
   if (telEl && telEl.offsetParent && telEl.value.trim() && telEl.value.replace(/\D/g, '').length < 9) marcaFalta(telEl, falta, 'un teléfono válido (9 cifras)');
   // ¿Cómo son?: de la protagonista y de cada niño hace falta al menos pelo, ojos y piel
-  if (s.querySelector('#aspCards') && !(n === 1 && s.dataset.parte !== 'b')) aspFaltan().forEach(function(t) { falta.push(t); });
+  if (s.querySelector('#aspCards') && !(n === 6 && s.dataset.parte !== 'b')) aspFaltan().forEach(function(t) { falta.push(t); });
   // Sin repetir (p. ej. «Los niños del libro» por el nombre y por la edad)
   return falta.filter(function(x, i) { return falta.indexOf(x) === i; });
 }
@@ -1061,26 +1049,23 @@ function go(n) {
     // Al terminar una etapa, la IA repasa lo contado; al terminar el final, revisa la dedicatoria
     if (ETAPAS[cur] && !iaListo(cur)) { iaRevisar(cur, n); return; }
     if (cur === 6 && !dedListo()) { dedRevisar(n); return; }
+    if (cur === 6 && document.getElementById('s6').dataset.parte !== 'b') { s6Parte('b'); window.scrollTo({ top: 0, behavior: 'smooth' }); saveDraft(); return; }
   }
   var prevN = cur;
   var prevId = cur <= TOTAL ? 's' + cur : 'sFinal';
   var prevEl = document.getElementById(prevId);
   if (prevEl) prevEl.classList.remove('active');
   cur = n;
-  // El teléfono de envío sale ya con el suyo (no se pide dos veces); se puede cambiar
-  var tEnv = document.getElementById('envioTelefono');
-  if (tEnv && !tEnv.value.trim()) tEnv.value = (document.getElementById('clienteTelefono').value || '').trim();
   var nextId = n <= TOTAL ? 's' + n : 'sFinal';
   var nextEl = document.getElementById(nextId);
   if (nextEl) nextEl.classList.add('active');
-  if (n === 1) { document.getElementById('s1').dataset.parte = (typeof prevN !== 'undefined' && prevN > 1) ? 'b' : 'a'; aspPinta(); }
+  if (n === 6) s6Parte(prevN > 6 ? 'b' : 'a');
   var stepLbl = document.getElementById('stepLbl');
   if (stepLbl) stepLbl.textContent = n > TOTAL ? '¡Listo!' : '';
   var prog = document.getElementById('prog');
   if (prog) prog.style.width = Math.min((n / TOTAL) * 100, 100) + '%';
   updateAll();
-  // Revisión: «Tu teléfono» sale ya con el de la entrega (no se escribe dos veces); se puede cambiar
-  if (n === TOTAL) { var ct = document.getElementById('clienteTelefono'); if (ct && !ct.value.trim()) ct.value = (document.getElementById('envioTelefono').value || '').trim(); buildReview(); }
+  if (n === TOTAL) { buildReview(); setIdiomaLibro(); }
   setTimeout(autoAltoTodos, 30);   // los cuadros de la pantalla nueva, a su altura (p. ej. al volver con el borrador)
   window.scrollTo({ top: 0, behavior: 'smooth' });
   marcaPaso(n);
@@ -1595,7 +1580,7 @@ var enviado = false;
 function saveDraft() {
   if (enviado) return; // tras enviar, un clic en la pantalla final no debe recrear el borrador
   try {
-    var d = { gender: gender, narrator: narrator, portada: selectedPortada, formato: formato, validar: validarPers, paso: cur <= TOTAL ? cur : 0, fields: {}, tf: {} };
+    var d = { gender: gender, narrator: narrator, portada: selectedPortada, formato: formato, validar: validarPers, idiomaLibro: idiomaLibro, paso: cur <= TOTAL ? cur : 0, fields: {}, tf: {} };
     d.portadaFoto = FP.recorte();   // encuadre de la foto de la portada Foto (la foto va en IndexedDB, clave 'portada')
     d.fotos = fotosSubidas().concat(fotosQueFaltan()).filter(function(x, i, a) { return a.indexOf(x) === i; });
     document.querySelectorAll('input[type=text][id],input[type=email][id],select[id],textarea[id]').forEach(function(el) { d.fields[el.id] = el.value; });
@@ -1682,7 +1667,7 @@ function avisoBorrador() {
   fotosRecuperadas.then(function () { if (!fotosQueFaltan().length || !b.parentNode) return;   // plan B (sin IndexedDB): las fotos no han vuelto, que lo sepa
     var av = document.createElement('div');
     av.style.cssText = 'flex-basis:100%;font-weight:400;font-size:13px';
-    av.textContent = 'Las fotos no se guardan al salir: vuelve a subirlas en el paso 2 («¿Cómo son?»).';
+    av.textContent = 'Las fotos no se guardan al salir: vuelve a subirlas al final, en «¿Cómo son?».';
     b.style.flexWrap = 'wrap'; b.style.borderRadius = '16px'; b.appendChild(av);
   });
   document.body.appendChild(b);
@@ -1739,6 +1724,7 @@ function loadDraft() {
     if (d.narrator) setNarrator(d.narrator, document.getElementById(d.narrator === 'protagonist' ? 'n1' : 'n2'));
     if (d.formato) setFormato(d.formato, document.getElementById(d.formato === 'blanda' ? 'fb' : 'fd'));
     if (d.validar) setValidar(d.validar);
+    if (d.idiomaLibro) setIdiomaLibro(d.idiomaLibro);
     if (d.portada) selPortada(null, d.portada);
     pintaPortadas();
     if (d.tone) document.querySelectorAll('.tone-opt').forEach(function(o) { if (o.querySelector('.tt').textContent === d.tone) selTone(o); });
@@ -1814,7 +1800,7 @@ function buildReview() {
   document.getElementById('rv-ord').textContent   = document.getElementById('orderer').value || '—';
   document.getElementById('rv-email').textContent = document.getElementById('email').value || '—';
   var ev = function(id){ return document.getElementById(id).value.trim(); };
-  document.getElementById('rv-tel').textContent = ev('clienteTelefono') || ev('envioTelefono') || '—';
+  document.getElementById('rv-tel').textContent = ev('envioTelefono') || '—';
   document.getElementById('rv-ded').textContent = ev('dedicatoria') ? '"' + ev('dedicatoria') + '" — ' + ev('dedicatoriaFirma') : '—';
   var envio = [ev('envioNombre'), ev('envioDireccion'), (ev('envioCP') + ' ' + ev('envioCiudad')).trim(), ev('envioProvincia'), ev('envioTelefono')].filter(Boolean).join(' · ');
   document.getElementById('rv-envio').textContent = envio || '—';
@@ -1828,7 +1814,7 @@ function buildReview() {
   var tEl = document.querySelector('.tone-opt.selected .tt');
   document.getElementById('rv-tone').textContent  = tEl ? tEl.textContent : 'Equilibrado';
   var nFotos = fotosSubidas().filter(function(x) { return x !== 'fileInput'; }).length + Math.min(fotosExtra.length, 3), faltanF = fotosQueFaltan().length;
-  document.getElementById('rv-fotos').textContent = faltanF ? (faltanF > 1 ? 'Faltan ' + faltanF + ' fotos que subiste antes de salir: vuelve al paso 2 («¿Cómo son?») y súbelas otra vez.' : 'Falta 1 foto que subiste antes de salir: vuelve al paso 2 («¿Cómo son?») y súbela otra vez.') : (nFotos ? nFotos + (nFotos > 1 ? ' fotos' : ' foto') : 'Sin fotos: los dibujaremos con la descripción');
+  document.getElementById('rv-fotos').textContent = faltanF ? (faltanF > 1 ? 'Faltan ' + faltanF + ' fotos que subiste antes de salir: vuelve a «¿Cómo son?», la pantalla anterior, y súbelas otra vez.' : 'Falta 1 foto que subiste antes de salir: vuelve a «¿Cómo son?», la pantalla anterior, y súbela otra vez.') : (nFotos ? nFotos + (nFotos > 1 ? ' fotos' : ' foto') : 'Sin fotos: los dibujaremos con la descripción');
   document.getElementById('rv-fotos').style.color = faltanF ? 'var(--coral)' : '';
   document.getElementById('rv-validar').textContent = validarPers === 'si' ? 'Quiero verlos antes (24 h para dar el OK; si no hay respuesta, seguimos)' : 'Sorpresa: no quiero verlos antes';
   var c = document.getElementById('rv-chapters');
@@ -1846,9 +1832,8 @@ async function submit() {
   var btn = document.querySelector('.btn-next[onclick="submit()"]');
   var acepto = document.getElementById('aceptoPrivacidad');
   // «Quién hace el encargo» ahora se pregunta aquí, en la revisión
-  var ord = document.getElementById('orderer'), tel = document.getElementById('clienteTelefono'), faltaR = [];
+  var ord = document.getElementById('orderer'), faltaR = [];
   if (ord && !ord.value.trim()) { ord.classList.add('falta'); faltaR.push('quién hace el encargo'); }
-  if (tel && !tel.value.trim()) { tel.classList.add('falta'); faltaR.push('tu teléfono'); }
   if (faltaR.length) {
     avisaFalta(TOTAL, faltaR);
     document.querySelector('#s' + TOTAL + ' .falta').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1881,7 +1866,7 @@ async function submit() {
     relacion:        quienEs(),   // quién es para los niños: Mamá, Abuela, Tío… o «Otra persona: la bisabuela»
     senderName:      document.getElementById('orderer').value || '',
     senderEmail:     document.getElementById('email').value || '',
-    cliente_telefono: val('clienteTelefono') || val('envioTelefono'),   // el suyo es opcional: si no lo pone, el de envío
+    cliente_telefono: val('envioTelefono'),   // el suyo es opcional: si no lo pone, el de envío
     // Portada: en Make todas salen por la ruta «Estilo 1», cuya plantilla elige el diseño con portadaColorId (1–8)
     portadaEstilo:   'Estilo 1',
     portadaDiseno:   Number(selectedPortada),
@@ -1948,8 +1933,8 @@ async function submit() {
   payload.dedicatoria_corregida = ia.ded && ia.ded.corregida ? 'sí' : 'no';
   payload.version_formulario = 'etapas';
   payload.acepta_privacidad = 'sí';   // no se puede enviar sin marcar la casilla
-  payload.a_tener_en_cuenta = val('tenerEnCuenta');   // pregunta abierta del final: idioma, algo que no salga, algo que destacar…
-  payload.idioma = 'es';             // versión del formulario (la catalana, /ca/, manda 'ca')
+  payload.a_tener_en_cuenta = '';   // la pregunta abierta se quitó el 16/12; el idioma va en payload.idioma
+  payload.idioma = idiomaLibro || IDIOMA_FORM;   // idioma del libro elegido en la revisión
   payload.origen = origenVisita();     // de dónde llegó a la web la primera vez (lo apunta functions/_middleware.js)
 
   // Fotos: reducidas en el navegador para que el envío pese poco
