@@ -423,7 +423,7 @@
 
   </div>
   <div class="parteB">
-  <div class="hint" style="margin-bottom:14px">Para dibujar a cada persona igual en todas las páginas (de bebé, de niño/a, de joven y hoy): <b>sube una foto</b> de su cara, con buena luz y mirando a cámara, y marca el color de su pelo y de sus ojos. Si no tienes foto, toca <b>"No tengo foto"</b> y descríbela con los botones. Las fotos solo se usan para dibujar.</div>
+  <div class="hint" style="margin-bottom:14px">Para dibujar a cada persona igual en todas las páginas (de bebé, de niño/a, de joven y hoy): <b>sube una foto</b> de su cara, con buena luz y mirando a cámara. Si no tienes foto, toca <b>"No tengo foto"</b> y descríbela con los botones. Las fotos solo se usan para dibujar.</div>
   <div id="aspCards"></div>
   <input type="file" id="fotoCara" accept="image/*" style="display:none" onchange="aspRecortar(this)">
   <input type="file" id="fotoNinos" accept="image/*" style="display:none" onchange="aspGrupo(this)">
@@ -2351,7 +2351,7 @@ function aspColores(d, conJoven, nino) {
   var c = document.createElement('div'); c.className = 'asp-col';
   var grupos = [ASP_GRUPOS[0], ASP_GRUPOS[3]];
   if (conJoven) grupos.push({ k: 'joven', t: 'Pelo de joven (si era distinto)', o: ['Rubio', 'Castaño claro', 'Castaño oscuro', 'Moreno', 'Pelirrojo'] });
-  var h = '<div class="asp-gl" style="margin:10px 0 6px;color:var(--navy)">Para acertar con los colores (en las fotos a veces no se ven bien):</div>';
+  var h = '<div class="asp-gl" style="margin:10px 0 6px;color:var(--navy)">Opcional: para acertar con los colores (en las fotos a veces no se ven bien):</div>';
   grupos.forEach(function(gr) {
     h += '<div class="asp-g" data-k="' + gr.k + '"><div class="asp-gl">' + gr.t + '</div><div class="chips">' +
       aspOps(gr, nino).map(function(o) { return '<button type="button" class="chip">' + o + '</button>'; }).join('') + '</div></div>';
