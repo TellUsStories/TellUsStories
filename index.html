@@ -130,7 +130,7 @@
   .boton.claro { background: var(--claro); }
 
   /* MENÚ */
-  .aviso-navidad{display:block;background:var(--tinta);color:var(--papel);text-align:center;font-size:14px;line-height:1.4;padding:9px 16px;text-decoration:none}.aviso-navidad b{font-weight:700}.aviso-navidad span{text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.aviso-navidad:hover span{text-decoration-thickness:2px}
+  
     nav { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--papel) 94%, transparent); backdrop-filter: blur(8px); }
   nav .wrap { display: flex; justify-content: space-between; align-items: center; padding-block: 14px; gap: 16px; }
   .logo { font-family: var(--display); font-weight: 800; font-size: 15px; letter-spacing: 2px; text-transform: uppercase; color: var(--tinta); text-decoration: none; line-height: 1.05; }
@@ -394,12 +394,9 @@
 </style>
 <style>.idioma{display:inline-flex;align-items:center;gap:5px;font:600 12px/1 system-ui,-apple-system,sans-serif;letter-spacing:1px;color:#8C6A55;white-space:nowrap}.idioma a{color:#8C6A55;text-decoration:none;padding:6px 2px;opacity:.75}.idioma a:hover{opacity:1;text-decoration:underline}.idioma a[aria-current]{color:#4A2C1F;opacity:1;font-weight:800}.idioma span{opacity:.5}.nav-der{display:flex;align-items:center;gap:14px;flex-shrink:0}.idioma-flot{position:absolute;top:12px;right:16px;z-index:40}@media (max-width:600px){.nav-der{gap:10px}}@media (max-width:400px){.nav-der{gap:8px}.nav-der .pill{padding:9px 12px;font-size:13px;white-space:nowrap}}@media (max-width:900px){nav .wrap{position:relative}.menu li.menu-idioma{display:block!important;position:absolute;top:0;right:max(20px,env(safe-area-inset-right,0px))}.menu-idioma .idioma{font-size:11px}.menu-idioma .idioma a{padding:5px 2px}}</style>
 <script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-idioma]');if(a){try{localStorage.setItem('tus_idioma',a.getAttribute('data-idioma'))}catch(x){}}});</script>
-<style>/* 1/12: enlace al vale regalo bajo el botón principal */.ctas{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}.boton-vale{background:transparent;border:2px solid var(--tinta);box-shadow:none;padding:14px 26px}.boton-vale:hover{background:var(--tinta);color:#FBF8F3;box-shadow:none}</style>
-<style>/* 4/12: dos avisos en la barra (Papá Noel y Reyes) */.aviso-navidad .av-l{display:block}</style>
+<style>.ctas{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}</style>
 </head>
 <body>
-<a class="aviso-navidad" id="aviso-navidad" href="/regalo-navidad-original"><div class="av-l" id="av-noel"><b>Para recibirlo antes de Papá Noel: pídelo antes del 7 de diciembre.</b></div><div class="av-l" id="av-reyes"><b>Para recibirlo antes de Reyes: pídelo antes del 18 de diciembre.</b> <span>Ver fechas</span></div></a>
-<script>(function(){var h=new Date(),y=h.getFullYear(),n=new Date(y,11,7,23,59),r=new Date(y,11,18,23,59),a=document.getElementById("aviso-navidad");if(!a)return;var m=h.getMonth(),o=document.getElementById("av-noel"),e=document.getElementById("av-reyes");if(m===0&&h.getDate()>6||m>0&&m<10){a.style.display="none";return}if(h>n&&h<=r){o.style.display="none"}else if(h>r||m===0){o.style.display="none";a.href="/vale-regalo";e.querySelector("b").textContent="¿Ya no llega el libro? Regala el vale y dalo esta Navidad.";e.querySelector("span").textContent="Ver el vale"}})();</script>
 <nav><div class="wrap">
   <div class="marca"><a class="logo" href="/">Tale Us<br>Stories<span></span></a><span class="slogan">Vuestra historia, su cuento favorito.</span></div>
   <ul class="menu">
@@ -421,7 +418,7 @@
       <span class="lema">Sueños, miedos y mil aventuras.</span>
     </h1>
     <p class="hero-texto">Antes de la etiqueta hubo una persona entera. Nos cuentas tu historia, o la de alguien especial, con notas de voz y la convertimos en un cuento personalizado, ilustrado en estilo acuarela y de más de 25 páginas, para que los niños la descubran.</p>
-    <div class="ctas"><a class="boton" href="#portada">Crear el libro →</a><a class="boton boton-vale" href="/vale-regalo">Regala el vale de Navidad</a></div>
+    <div class="ctas"><a class="boton" href="#portada">Crear el libro →</a></div>
   </div>
   <div class="pila" id="pila" aria-hidden="true"></div>
 </header>
@@ -544,8 +541,6 @@
     <a class="ocasion" href="/regalo-dia-de-la-madre"><b>Día de la Madre</b><span>Primer domingo de mayo</span></a>
     <a class="ocasion" href="/regalo-dia-del-padre"><b>Día del Padre</b><span>19 de marzo</span></a>
     <a class="ocasion" href="/libro-personalizado-abuelos"><b>Día de los Abuelos</b><span>26 de julio</span></a>
-    <a class="ocasion" href="/vale-regalo"><b>Vale regalo</b><span>Lo das ahora, lo escribís después</span></a>
-    <a class="ocasion" href="/regalo-navidad-original"><b>Navidad</b><span>Pídelo con 3 semanas de margen</span></a>
     <a class="ocasion" href="/regalo-cumpleanos"><b>Un cumpleaños</b><span>Mejor si es redondo</span></a>
     <a class="ocasion" href="/regalo-jubilacion"><b>Una jubilación</b><span>Toda una vida en un libro</span></a>
     <a class="ocasion" href="/regalo-nacimiento"><b>Un nuevo bebé</b><span>Para su llegada o su baby shower</span></a>
