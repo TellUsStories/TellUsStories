@@ -14,9 +14,10 @@ const PRIVADAS = /^\/((ca|en)\/)?(editor|personajes|pedidos|muestra-imprenta|pru
 
 // 16/12: al buscar «tale us stories», Google enseña la versión inglesa también en España. Quien llega a /en/ desde un
 // buscador con el navegador en español o catalán pasa a la misma página en su idioma (la de su etiqueta hreflang).
-// No afecta a los robots, ni a quien ya eligió idioma en el menú, ni a quien tiene un formulario a medias.
+// No afecta a los robots. Si ya eligió idioma en el menú, manda ese. Con un formulario a medias solo se respeta la página
+// del formulario (17/12: antes se saltaba en toda la web y a Cris le seguía saliendo en inglés).
 // Va DESPUÉS de ORIGEN para no perder de dónde llega la visita.
-const IDIOMA = `<script>try{(function(){var n=navigator,l=((n.languages&&n.languages[0])||n.language||'').slice(0,2).toLowerCase(),h='';if(l!=='es'&&l!=='ca')return;try{h=document.referrer?new URL(document.referrer).hostname:''}catch(e){}if(!/(^|\\.)(google|bing|duckduckgo|yahoo|ecosia|qwant|brave)\\./.test(h+'.'))return;if(/bot|crawl|spider|inspection|lighthouse/i.test(n.userAgent))return;if(localStorage.getItem('tus_idioma')||localStorage.getItem('tus_borrador_v2')||/[?&]b=/.test(location.search))return;var a=document.querySelector('link[rel="alternate"][hreflang="'+l+'"]');if(!a)return;var u=new URL(a.href);if(u.hostname!==location.hostname||u.pathname===location.pathname)return;location.replace(u.pathname+location.search+location.hash)})()}catch(e){}</script>`;
+const IDIOMA = `<script>try{(function(){var n=navigator,l=((n.languages&&n.languages[0])||n.language||'').slice(0,2).toLowerCase(),h='';var g=localStorage.getItem('tus_idioma');if(g)l=g;if(l!=='es'&&l!=='ca')return;try{h=document.referrer?new URL(document.referrer).hostname:''}catch(e){}if(!/(^|\\.)(google|bing|duckduckgo|yahoo|ecosia|qwant|brave)\\./.test(h+'.'))return;if(/bot|crawl|spider|inspection|lighthouse/i.test(n.userAgent))return;if(/formulario/.test(location.pathname)&&(localStorage.getItem('tus_borrador_v2')||/[?&]b=/.test(location.search)))return;var a=document.querySelector('link[rel="alternate"][hreflang="'+l+'"]');if(!a)return;var u=new URL(a.href);if(u.hostname!==location.hostname||u.pathname===location.pathname)return;location.replace(u.pathname+location.search+location.hash)})()}catch(e){}</script>`;
 
 // 16/12: pie de la web con todas las páginas ordenadas en tres grupos. Antes muchas no se encontraban desde ninguna parte
 // (ni las familias ni Google). Va aquí para no tocar 90 páginas una a una; si se crea o se quita una página, se cambia aquí.
