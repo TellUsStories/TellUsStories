@@ -430,7 +430,7 @@
       if (per) {
         // Los cuadros se ajustan un poquito de tama\u00f1o para que una l\u00ednea entre columnas caiga justo bajo el borde
         // de fuera del recuadro (a ras, sin una tira fina de otro color junto a \u00e9l)
-        var LF = colocacion(F), e = TUSPortadas.etiqueta(d), sc = S.left + S.width / 2, med = per[0] * LF.k / 2;
+        var LF = colocacion(F), e = TUSPortadas.etiqueta(d, false, false, colocacionCentrada(F).k / LF.k), sc = S.left + S.width / 2, med = per[0] * LF.k / 2;
         var dist = LF.x + (espejoDel ? W - e[0] : e[0] + e[2]) * LF.k - sc, n = Math.max(1, Math.round(dist / med));
         var k = LF.k * (dist - 1.5) / (n * med), tw = W * k, th = TUSPortadas.H * k;
         var gx = sc - per[2] * k, gy = LF.y, m = 'linear-gradient(to right,transparent,#000 4mm,#000 calc(100% - 4mm),transparent),linear-gradient(transparent,#000 4mm,#000 calc(100% - 4mm),transparent)';
@@ -455,7 +455,10 @@
     var imgDel = TUSPortadas.fondo(d, 'hd');
 
     // Delantera: la acuarela de la portada (en espejo si toca) con \u00abEl universo de\u00bb y el nombre en la etiqueta
-    var del = cara(F, S.left + S.width, H.width, TUSPortadas.svg(d.n, nombre, null, { calidad: 'hd', sinImagen: true, espejo: espejoDel, idioma: o.idioma, genero: o.genero }), espejoDel);
+    // 18/12: la etiqueta impresa mide lo mismo en todos los estampados: si la acuarela se ampl\u00eda para encajar sus
+    // rayas en el lomo (ENCAJE), la etiqueta se encoge en la misma proporci\u00f3n (antes crec\u00eda con ella, hasta un 8 %)
+    var escF = colocacionCentrada(F).k / colocacion(F).k, escB = colocacionCentrada(B).k / colocacion(B).k;
+    var del = cara(F, S.left + S.width, H.width, TUSPortadas.svg(d.n, nombre, null, { calidad: 'hd', sinImagen: true, escalaEtiqueta: escF, espejo: espejoDel, idioma: o.idioma, genero: o.genero }), espejoDel);
 
     // Lomo: franja lisa del color del dise\u00f1o con el t\u00edtulo en vertical, en blanco (se lee de arriba abajo)
     var lomoTxt = S.width >= 5 ? '<div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg);white-space:nowrap;font-family:\'PT Serif\',serif;font-size:' + (S.width * .42).toFixed(2) + 'mm;letter-spacing:.3mm;color:#fff">' + (TUSPortadas.lineas ? (function (L) { return esc(L[0]) + ' <b>' + esc(L[1]) + '</b>'; })(TUSPortadas.lineas(nombre, { idioma: o.idioma, genero: o.genero })) : 'El universo de <b>' + esc(nombre) + '</b>') + '</div>' : '';
@@ -465,7 +468,7 @@
     // escribi\u00f3 quien regala el libro, su firma y el logo de Tale Us Stories en las tintas del dise\u00f1o.
     // En todos los dise\u00f1os la contraportada va en espejo: a los dos lados del lomo se ve el mismo trozo
     // del estampado y el dibujo sigue de una cara a la otra sin cortes
-    var espejoTras = !espejoDel, LB = colocacion(B), e = TUSPortadas.etiqueta(d), k = LB.k;
+    var espejoTras = !espejoDel, LB = colocacion(B), e = TUSPortadas.etiqueta(d, false, true, escB), k = LB.k;
     var e0 = espejoTras ? W - e[0] - e[2] : e[0];
     var ex = LB.x + (e0 + 26) * k, ey = LB.y + (e[1] + 26) * k, ew = (e[2] - 52) * k, eh = (e[3] - 52) * k;
     var ded = String(o.dedicatoria || '').trim();
@@ -480,7 +483,7 @@
         '</div>' +
         '<div style="flex:none;margin-top:3mm">' + logo + '</div>' +
       '</div>';
-    var tras = cara(B, 0, S.left - ext, TUSPortadas.svg(d.n, '', null, { sinImagen: true, sinTexto: true, espejo: espejoTras }), espejoTras) + texto;
+    var tras = cara(B, 0, S.left - ext, TUSPortadas.svg(d.n, '', null, { sinImagen: true, sinTexto: true, escalaEtiqueta: escB, espejo: espejoTras }), espejoTras) + texto;
 
     // Si la dedicatoria es larga, la letra se reduce hasta que todo quepa en la etiqueta (hcti ejecuta el script)
     var ajuste = '<script>(function(){var c=document.querySelectorAll(".tus-ded");c.forEach(function(b){var f=b.querySelector(".tus-firma");if(f){var s=6.5,w=f.parentElement.clientWidth;while(f.scrollWidth>w+1&&s>4){s-=.1;f.style.fontSize=s.toFixed(1)+"mm";}}var p=b.querySelector("p"),t=7.2;while(b.scrollHeight>b.clientHeight+1&&t>4){t-=.2;p.style.fontSize=t.toFixed(1)+"mm";}});})();<\/script>';

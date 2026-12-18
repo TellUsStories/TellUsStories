@@ -147,9 +147,13 @@
   // (27/10: en el primer libro impreso se veía demasiado grande). [x, y, ancho, alto] en el dibujo de 832 × 1176
   // 18/12: la etiqueta mide y está igual en TODOS los estampados (antes salía del «delante» de cada uno y
   // en Rayas coral quedaba más pequeña que en Rayas salvia). Medida = la de Rayas coral (632 × 330 × 0,7), la que gusta.
-  var ESCALA_ETIQUETA = .7, ETIQUETA = [100, 395, 632, 330];
-  function etiqueta(d, espejo) {
-    var e = ETIQUETA, w = e[2] * ESCALA_ETIQUETA, h = e[3] * ESCALA_ETIQUETA;
+  // Detrás (contraportada, con la dedicatoria) un poco más grande para que se lea bien: ni tan pequeño como
+  // delante ni tan grande como antes del 18/12 (pedido de Cris). La misma en los 12 estampados.
+  var ESCALA_ETIQUETA = .7, ETIQUETA = [100, 395, 632, 330], ETIQUETA_TRAS = [80, 363, 672, 386];
+  // escala (imprenta): cuando la acuarela se ampl\u00eda para encajar sus rayas en el lomo, la etiqueta se encoge lo mismo
+  // (con el mismo centro), as\u00ed impresa mide siempre igual en todos los estampados
+  function etiqueta(d, espejo, trasera, escala) {
+    var e = trasera ? ETIQUETA_TRAS : ETIQUETA, w = e[2] * ESCALA_ETIQUETA * (escala || 1), h = e[3] * ESCALA_ETIQUETA * (escala || 1);
     var x = e[0] + (e[2] - w) / 2, y = e[1] + (e[3] - h) / 2;
     return [espejo ? W - x - w : x, y, w, h];
   }
@@ -293,8 +297,8 @@
     if (d.liso) return svgLiso(d, n, op);
     var LN = lineas(n, op), tt = LN[0];
     // op.espejo: la acuarela va dada la vuelta (imprenta), así que el centro de la etiqueta también se refleja
-    var e = etiqueta(d), x = op.espejo ? W - e[0] - e[2] / 2 : e[0] + e[2] / 2, nom = LN[1].toUpperCase();
-    var fondoYPapel = (op.sinImagen ? '' : '<image href="' + fondo(d, op.calidad) + '" width="' + W + '" height="' + H + '" preserveAspectRatio="none"/>') + papel(d, etiqueta(d, op.espejo));
+    var e = etiqueta(d, false, false, op.escalaEtiqueta), x = op.espejo ? W - e[0] - e[2] / 2 : e[0] + e[2] / 2, nom = LN[1].toUpperCase();
+    var fondoYPapel = (op.sinImagen ? '' : '<image href="' + fondo(d, op.calidad) + '" width="' + W + '" height="' + H + '" preserveAspectRatio="none"/>') + papel(d, etiqueta(d, op.espejo, op.sinTexto, op.escalaEtiqueta));
     if (op.sinTexto) return '<svg class="tus-portada" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + fondoYPapel + '</svg>';
     // El texto nunca puede salirse del marco: «El universo de» ocupa siempre el 70 % del ancho de la etiqueta
     // y el nombre, como mucho el 78 % (textLength lo encaja aunque el navegador use una letra más ancha)
