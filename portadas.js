@@ -145,9 +145,11 @@
 
   // La etiqueta de papel: un 20 % más pequeña que la que llevaban pintada las acuarelas, con el mismo centro
   // (27/10: en el primer libro impreso se veía demasiado grande). [x, y, ancho, alto] en el dibujo de 832 × 1176
-  var ESCALA_ETIQUETA = .7;
+  // 18/12: la etiqueta mide y está igual en TODOS los estampados (antes salía del «delante» de cada uno y
+  // en Rayas coral quedaba más pequeña que en Rayas salvia). Medida = la de la mayoría (712 × 440 × 0,7).
+  var ESCALA_ETIQUETA = .7, ETIQUETA = [60, 330, 712, 440];
   function etiqueta(d, espejo) {
-    var e = d.delante, w = e[2] * ESCALA_ETIQUETA, h = e[3] * ESCALA_ETIQUETA;
+    var e = ETIQUETA, w = e[2] * ESCALA_ETIQUETA, h = e[3] * ESCALA_ETIQUETA;
     var x = e[0] + (e[2] - w) / 2, y = e[1] + (e[3] - h) / 2;
     return [espejo ? W - x - w : x, y, w, h];
   }
