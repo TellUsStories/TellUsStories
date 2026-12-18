@@ -149,12 +149,16 @@
   // en Rayas coral quedaba más pequeña que en Rayas salvia). Medida = la de Rayas coral (632 × 330 × 0,7), la que gusta.
   // Detrás (contraportada, con la dedicatoria) un poco más grande para que se lea bien: ni tan pequeño como
   // delante ni tan grande como antes del 18/12 (pedido de Cris). La misma en los 12 estampados.
-  var ESCALA_ETIQUETA = .7, ETIQUETA = [100, 395, 632, 330], ETIQUETA_TRAS = [80, 363, 672, 386];
+  // 18/12 (pedido de Cris): centrada tambi\u00e9n de arriba abajo, delante y detr\u00e1s (antes quedaba ~8 mm por encima)
+  var ESCALA_ETIQUETA = .7, ETIQUETA = [100, 423, 632, 330], ETIQUETA_TRAS = [80, 395, 672, 386];
   // escala (imprenta): cuando la acuarela se ampl\u00eda para encajar sus rayas en el lomo, la etiqueta se encoge lo mismo
   // (con el mismo centro), as\u00ed impresa mide siempre igual en todos los estampados
-  function etiqueta(d, espejo, trasera, escala) {
+  // centroX (imprenta): d\u00f3nde va el centro de la etiqueta, en px del dibujo tal como se ve, para que caiga en el
+  // centro de la cara aunque la acuarela se haya movido para encajar sus rayas en el lomo (Cuadros quedaba 2 mm fuera)
+  function etiqueta(d, espejo, trasera, escala, centroX) {
     var e = trasera ? ETIQUETA_TRAS : ETIQUETA, w = e[2] * ESCALA_ETIQUETA * (escala || 1), h = e[3] * ESCALA_ETIQUETA * (escala || 1);
     var x = e[0] + (e[2] - w) / 2, y = e[1] + (e[3] - h) / 2;
+    if (centroX != null) return [centroX - w / 2, y, w, h];
     return [espejo ? W - x - w : x, y, w, h];
   }
   // El papel con su sombra suave, una textura muy ligera y la doble línea en la tinta del diseño
@@ -297,8 +301,8 @@
     if (d.liso) return svgLiso(d, n, op);
     var LN = lineas(n, op), tt = LN[0];
     // op.espejo: la acuarela va dada la vuelta (imprenta), así que el centro de la etiqueta también se refleja
-    var e = etiqueta(d, false, false, op.escalaEtiqueta), x = op.espejo ? W - e[0] - e[2] / 2 : e[0] + e[2] / 2, nom = LN[1].toUpperCase();
-    var fondoYPapel = (op.sinImagen ? '' : '<image href="' + fondo(d, op.calidad) + '" width="' + W + '" height="' + H + '" preserveAspectRatio="none"/>') + papel(d, etiqueta(d, op.espejo, op.sinTexto, op.escalaEtiqueta));
+    var e = etiqueta(d, false, false, op.escalaEtiqueta), x = op.centroX != null ? op.centroX : op.espejo ? W - e[0] - e[2] / 2 : e[0] + e[2] / 2, nom = LN[1].toUpperCase();
+    var fondoYPapel = (op.sinImagen ? '' : '<image href="' + fondo(d, op.calidad) + '" width="' + W + '" height="' + H + '" preserveAspectRatio="none"/>') + papel(d, etiqueta(d, op.espejo, op.sinTexto, op.escalaEtiqueta, op.centroX));
     if (op.sinTexto) return '<svg class="tus-portada" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + fondoYPapel + '</svg>';
     // El texto nunca puede salirse del marco: «El universo de» ocupa siempre el 70 % del ancho de la etiqueta
     // y el nombre, como mucho el 78 % (textLength lo encaja aunque el navegador use una letra más ancha)
