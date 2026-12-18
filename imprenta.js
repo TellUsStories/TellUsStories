@@ -617,9 +617,43 @@
     });
   }
   // Reduce la letra de las dedicatorias de los estampados hasta que quepan en su sitio
+  // Encaja la dedicatoria y la firma en el recuadro de la contraportada (18/12: el recuadro es m\u00e1s peque\u00f1o).
+  // La firma se mide contra el ancho \u00fatil del recuadro (antes contra su propio hueco, que crec\u00eda con ella y nunca
+  // se reduc\u00eda) y la dedicatoria baja hasta 3 mm (~8,5 pt) para que quepan las 350 letras del formulario.
   function ajustarDedicatorias() {
     if (typeof document === 'undefined') return;
-    document.querySelectorAll('.tus-ded').forEach(function (b) { var f = b.querySelector('.tus-firma'); if (f) { var s = 6.5, w = f.parentElement.clientWidth; f.style.fontSize = s + 'mm'; while (f.scrollWidth > w + 1 && s > 4) { s -= .1; f.style.fontSize = s.toFixed(1) + 'mm'; } } var p = b.querySelector('p'), t = 7.2; p.style.fontSize = t + 'mm'; while (b.scrollHeight > b.clientHeight + 1 && t > 4) { t -= .2; p.style.fontSize = t.toFixed(1) + 'mm'; } });
+    document.querySelectorAll('.tus-ded').forEach(function (b) {
+      var cs = getComputedStyle(b), w = b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      var f = b.querySelector('.tus-firma');
+      if (f) { var s = 6.5; f.style.fontSize = s + 'mm'; while (f.scrollWidth > w + 1 && s > 3.5) { s -= .1; f.style.fontSize = s.toFixed(1) + 'mm'; } }
+      var p = b.querySelector('p'), t = 7.2; p.style.fontSize = t + 'mm';
+      var raya = p.nextElementSibling, pie = b.lastElementChild;
+      if (raya) raya.style.margin = '3.5mm 0 2.5mm';
+      if (pie) pie.style.marginTop = '3mm';
+      while (b.scrollHeight > b.clientHeight + 1 && t > 3) { t -= .1; p.style.fontSize = t.toFixed(1) + 'mm'; }
+      // Si aún no cabe (dedicatoria muy larga): menos aire alrededor de la raya y del logo, y la firma m\u00e1s peque\u00f1a
+      if (b.scrollHeight > b.clientHeight + 1) {
+        if (raya) raya.style.margin = '1.8mm 0 1.2mm';
+        if (pie) pie.style.marginTop = '1.5mm';
+        var s2 = f ? parseFloat(f.style.fontSize) : 0;
+        while (f && b.scrollHeight > b.clientHeight + 1 && s2 > 4.2) { s2 -= .1; f.style.fontSize = s2.toFixed(1) + 'mm'; }
+        while (b.scrollHeight > b.clientHeight + 1 && t > 2.6) { t -= .1; p.style.fontSize = t.toFixed(1) + 'mm'; }
+      }
+    });
+  }
+  // La portada se mete con innerHTML (Make, la muestra), y as\u00ed su <script> no se ejecuta: el ajuste se hace solo
+  // aqu\u00ed, cuando aparece una contraportada y otra vez al cargar las letras (hcti espera 4 s antes de la foto).
+  if (typeof document !== 'undefined') {
+    var tAjuste;
+    var programar = function () { clearTimeout(tAjuste); tAjuste = setTimeout(ajustarDedicatorias, 120); };
+    [400, 1200, 2200, 3000].forEach(function (ms) { setTimeout(ajustarDedicatorias, ms); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(programar);
+    if (window.MutationObserver) new MutationObserver(function (l) {
+      for (var i = 0; i < l.length; i++) for (var j = 0; j < l[i].addedNodes.length; j++) {
+        var n = l[i].addedNodes[j];
+        if (n.nodeType === 1 && (n.classList.contains('tus-ded') || n.querySelector('.tus-ded'))) return programar();
+      }
+    }).observe(document.documentElement, { childList: true, subtree: true });
   }
 
   // Medidas de ejemplo (respuesta de Gelato para la tapa dura de 21\u00d7 28). Las reales se piden a la API con el n\u00ba de p\u00e1ginas.
