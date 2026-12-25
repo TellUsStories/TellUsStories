@@ -1,11 +1,15 @@
 // functions/api/opiniones.js (Cloudflare Pages)
 // Las opiniones de las familias que Cris ha publicado (las guarda Make, escenario «Opiniones de las familias»).
 // Se guardan 30 minutos en la caché de Cloudflare: así Make no trabaja (ni gasta) en cada visita a la web.
+// Además hay una copia en Workers KV (APORTACIONES), común a todos los servidores, que se renueva cada 24 horas:
+// una opinión recién publicada puede tardar hasta un día en salir. Si Make falla, se sigue enseñando la última copia.
 // ?idioma=ca o ?idioma=en (webs /ca/ y /en/): el texto se traduce con Claude Haiku y la traducción se guarda
 // 7 días por cada versión de las opiniones (solo se vuelve a traducir si cambian). Si falla, salen en castellano.
 
 const LISTAR = "https://hook.eu1.make.com/mfgouvb9ekyasirnmlzkb8rs6w2nefz3?accion=listar";
 const MINUTOS = 30;
+const HORAS = 24; // cada cuánto se le vuelve a preguntar a Make
+const CLAVE_KV = "cache:opiniones";
 
 const HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -32,12 +36,25 @@ async function originales(context) {
   const clave = new Request(new URL("/api/opiniones", context.request.url).toString());
   const guardada = await cache.match(clave);
   if (guardada) return guardada.json();
-  let opiniones = [];
+  const kv = context.env.APORTACIONES;
+  let copia = null;
   try {
-    const res = await fetch(LISTAR);
-    if (res.ok) opiniones = limpia(await res.json());
+    copia = kv ? await kv.get(CLAVE_KV, "json") : null;
   } catch (e) {
-    opiniones = [];
+    copia = null;
+  }
+  let opiniones = copia && Array.isArray(copia.lista) ? copia.lista : [];
+  if (!copia || !(Date.now() - copia.hora < HORAS * 3600000)) {
+    try {
+      const res = await fetch(LISTAR);
+      const datos = res.ok ? await res.json() : null;
+      if (Array.isArray(datos)) {
+        opiniones = limpia(datos);
+        if (kv) context.waitUntil(kv.put(CLAVE_KV, JSON.stringify({ hora: Date.now(), lista: opiniones })).catch(() => {}));
+      }
+    } catch (e) {
+      // Se queda la última copia buena
+    }
   }
   const respuesta = new Response(JSON.stringify(opiniones), { status: 200, headers: HEADERS });
   context.waitUntil(cache.put(clave, respuesta));
